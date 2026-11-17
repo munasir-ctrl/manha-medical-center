@@ -216,7 +216,7 @@ export default function HomePage() {
         </div>
       </section>
 
-     {/* 2. OUR EXPERT DOCTORS SECTION */}
+      {/* 2. OUR EXPERT DOCTORS SECTION */}
       <section className="py-20 bg-white border-b border-[#2B5488]/10" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
         <div className="container-wide">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
@@ -235,16 +235,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               {
                 name: "Dr. Sheha Beegum",
-                specialty: "GP Dentist",
-                qualification: "Bachelor of Dental Surgery (BDS)",
-                experience: "8+ Years Experience"
-              },
-              {
-                name: "Dr. Sharmeen Ishaque",
                 specialty: "GP Dentist",
                 qualification: "Bachelor of Dental Surgery (BDS)",
                 experience: "8+ Years Experience"
@@ -471,9 +465,10 @@ export default function HomePage() {
                 </div>
                 <Button 
                   type="submit" 
-                  className="w-full py-4 rounded-xl bg-[#00B4D8] hover:bg-[#0096B4] text-white font-semibold uppercase tracking-wider text-xs shadow-lg transition-all"
+                  disabled={isSubmitting}
+                  className="w-full py-3.5 rounded-xl bg-[#00B4D8] hover:bg-[#00B4D8]/90 text-white text-xs font-bold uppercase tracking-wider shadow-lg transition-all"
                 >
-                  Submit Callback Request
+                  {isSubmitting ? 'Submitting...' : 'Request Callback'}
                 </Button>
               </form>
             </div>

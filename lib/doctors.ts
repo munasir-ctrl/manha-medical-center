@@ -33,23 +33,6 @@ export const doctors: Doctor[] = [
     conditions: ['Teeth Whitening', 'Surgical and non-surgical extractions', 'Root Canal Therapy', 'Crown And Bridge Placement', 'Prosthetic Rehabilitation', 'Paediatric Dentistry', 'Post And Core Restoration', 'Aesthetic Anterior And Posterior Restoration']
   },
   {
-    slug: 'dr-sharmeen-ishaque',
-    name: 'Sharmeen Ishaque',
-    title: 'GP Dentist',
-    specialty: 'General Dentistry',
-    departmentSlug: 'dentistry',
-    bio: 'Dr. Sharmeen Ishaque is a GP dentist with 8+ years of experience offering cosmetic dentistry, extractions, root canals, and Hollywood smile treatments.',
-    experience: 8,
-    education: [
-      { degree: 'Bachelor of Dental Surgery (BDS)', institution: 'Recognized Dental College', year: '2018' }
-    ],
-    languages: ['English', 'Hindi', 'Malayalam', 'Tamil', 'Arabic (Basic)'],
-    awards: [],
-    image: '/Dr. Sharmeen Ishaque(GP Dentist).png',
-    availability: 'Available on appointment - Everyday',
-    conditions: ['Cosmetic Dentistry & Basic Restoration', 'Surgical and non-surgical extractions', 'Root Canal Treatments', 'Post And Core Restorations', 'Crowns And Bridges Placement', 'Fixed And Removable Prosthodontics', 'Maxillofacial Trauma Management', 'Dental management of special care and medically compromised', 'Paediatric Dentistry and Fabrication of Habit Breaking Appliance', 'Hollywood Smile and veneers']
-  },
-  {
     slug: 'dr-aiswarya-shajeev',
     name: 'Aiswarya Shajeev',
     title: 'GP Dentist',
