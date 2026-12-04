@@ -6,7 +6,7 @@ import { Footer } from '@/components/footer';
 import { FloatingActions } from '@/components/floating-actions';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { siteConfig } from '@/lib/site';
-import { organizationSchema, searchActionSchema } from '@/lib/schema';
+import { organizationSchema } from '@/lib/schema';
 
 export const metadata: Metadata = {
   viewport: {
@@ -14,22 +14,23 @@ export const metadata: Metadata = {
     initialScale: 1,
     maximumScale: 5,
   },
+  themeColor: '#ffffff',
   metadataBase: new URL(siteConfig.url),
   title: {
     default: `${siteConfig.name} | ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,
   },
-  description: `Manha Medical Center (Wellcare Medical Center) in Muwaileh, Sharjah. Your trusted destination for family medicine, dentistry, orthodontics, and Hijama therapy. Professional care, modern facilities, and expert doctors.`,
+  description:
+    'Manha Medical Center (formerly Wellcare Medical Center) in Muwaileh, Sharjah. Trusted multi-specialty clinic for family medicine, gynecology, dentistry, orthodontics, and Hijama therapy.',
   keywords: [
     'Manha Medical Center Sharjah',
     'Wellcare Medical Center Sharjah',
     'medical clinic in Muwaileh Sharjah',
-    'best clinic near Nesto Hypermarket Sharjah',
+    'best clinic near Nesto Hypermarket Muwaileh Sharjah',
     'family medicine Sharjah UAE',
-    'Hijama therapy Sharjah',
-    'dentist and orthodontist Sharjah',
     'gynecology and obstetrics Sharjah',
-    'affordable healthcare Sharjah',
+    'dentist and orthodontist Sharjah',
+    'Hijama therapy Sharjah',
     'multi-specialty medical center Sharjah',
   ],
   authors: [{ name: siteConfig.name }],
@@ -38,17 +39,16 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: { 
-      index: true, 
-      follow: true, 
-      'max-image-preview': 'large', 
-      'max-snippet': -1, 
-      'max-video-preview': -1 
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
     },
   },
   alternates: {
-    canonical: '/',
-    languages: { 'en': '/', 'ar': '/ar' },
+    canonical: './',
   },
   openGraph: {
     type: 'website',
@@ -56,13 +56,22 @@ export const metadata: Metadata = {
     url: siteConfig.url,
     siteName: siteConfig.name,
     title: `${siteConfig.name} | ${siteConfig.tagline}`,
-    description: `Manha Medical Center (Wellcare Medical Center) - Providing expert medical, dental, and specialized care in the heart of Sharjah.`,
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Manha Medical Center Sharjah' }],
+    description:
+      'Manha Medical Center (Wellcare Medical Center) — Expert family medicine, gynecology, dental, orthodontic, and Hijama care in Muwaileh, Sharjah.',
+    images: [
+      {
+        url: '/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Manha Medical Center in Muwaileh, Sharjah',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${siteConfig.name} | ${siteConfig.tagline}`,
-    description: `Expert healthcare at Manha Medical Center (Wellcare Medical Center), Sharjah.`,
+    description:
+      'Expert multi-specialty healthcare at Manha Medical Center (Wellcare Medical Center) in Muwaileh, Sharjah.',
     images: ['/og-image.jpg'],
   },
   icons: {
@@ -76,9 +85,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="theme-color" content="#ffffff" />
-      </head>
       <body className="antialiased font-sans">
         <LanguageProvider>
           <ThemeProvider>
@@ -94,15 +100,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <FloatingActions />
           </ThemeProvider>
         </LanguageProvider>
-        {/* Injecting Organization Schema */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema()) }}
-        />
-        {/* Injecting Search Action for Sitelinks Search Box */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(searchActionSchema()) }}
         />
       </body>
     </html>

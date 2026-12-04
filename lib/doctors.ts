@@ -21,16 +21,25 @@ export const doctors: Doctor[] = [
     title: 'GP Dentist',
     specialty: 'General Dentistry',
     departmentSlug: 'dentistry',
-    bio: 'Dr. Sheha Beegum is a GP dentist with over eight years of experience specializing in aesthetic restorations, teeth whitening, and prosthetic rehabilitation.',
+    bio: 'Dr. Sheha Beegum is a GP dentist in Sharjah with over 8 years of clinical experience specializing in aesthetic restorations, teeth whitening, and prosthetic rehabilitation.',
     experience: 8,
     education: [
-      { degree: 'Bachelor of Dental Surgery (BDS)', institution: 'Recognized Dental College', year: '2018' }
+      { degree: 'Bachelor of Dental Surgery (BDS)', institution: 'Recognized Dental College', year: '2018' },
     ],
     languages: ['English', 'Hindi', 'Malayalam', 'Tamil', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr. Sneha Beegum(GP Dentist).png',
+    image: '/Dr.%20Sneha%20Beegum(GP%20Dentist).png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['Teeth Whitening', 'Surgical and non-surgical extractions', 'Root Canal Therapy', 'Crown And Bridge Placement', 'Prosthetic Rehabilitation', 'Paediatric Dentistry', 'Post And Core Restoration', 'Aesthetic Anterior And Posterior Restoration']
+    conditions: [
+      'Teeth Whitening',
+      'Surgical and Non-Surgical Extractions',
+      'Root Canal Therapy',
+      'Crown and Bridge Placement',
+      'Prosthetic Rehabilitation',
+      'Paediatric Dentistry',
+      'Post and Core Restoration',
+      'Aesthetic Anterior and Posterior Restoration',
+    ],
   },
   {
     slug: 'dr-aiswarya-shajeev',
@@ -38,16 +47,30 @@ export const doctors: Doctor[] = [
     title: 'GP Dentist',
     specialty: 'General Dentistry',
     departmentSlug: 'dentistry',
-    bio: 'Dr. Aiswarya Shajeev is a GP dentist with 8+ years of experience providing comprehensive oral examinations, fillings, crowns, bridges, and teeth whitening.',
+    bio: 'Dr. Aiswarya Shajeev is a GP dentist with 8+ years of experience providing comprehensive oral examinations, fillings, crowns, bridges, and teeth whitening in Sharjah.',
     experience: 8,
     education: [
-      { degree: 'BDS', institution: 'Recognized Dental College', year: '2018' }
+      { degree: 'BDS', institution: 'Recognized Dental College', year: '2018' },
     ],
     languages: ['Malayalam', 'English', 'Hindi', 'Tamil', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr. Aiswarya Shajeev(GP Dentist).png',
+    image: '/Dr.%20Aiswarya%20Shajeev(GP%20Dentist).png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['Comprehensive Oral Examination', 'Dental Fillings & Restorations', 'Tooth Extractions', 'Root Canal Therapy with Post & Core', 'Restorations and Re-root canal therapy', 'Dental Crowns & Bridges', 'Denture Fabrication & Fitting', 'Periodontal Scaling & Polishing', 'Digital X-Rays & Imaging', 'Teeth Whitening', 'Veneers & Laminates', 'Smile Makeovers', 'Pediatric Dentistry']
+    conditions: [
+      'Comprehensive Oral Examination',
+      'Dental Fillings & Restorations',
+      'Tooth Extractions',
+      'Root Canal Therapy with Post & Core',
+      'Restorations and Re-Root Canal Therapy',
+      'Dental Crowns & Bridges',
+      'Denture Fabrication & Fitting',
+      'Periodontal Scaling & Polishing',
+      'Digital X-Rays & Imaging',
+      'Teeth Whitening',
+      'Veneers & Laminates',
+      'Smile Makeovers',
+      'Pediatric Dentistry',
+    ],
   },
   {
     slug: 'dr-asna-haroon',
@@ -58,13 +81,20 @@ export const doctors: Doctor[] = [
     bio: 'Dr. Asna Haroon is a GP dentist with 8 years of clinical practice specializing in rotary endodontics, restorative procedures, and pediatric dental care.',
     experience: 8,
     education: [
-      { degree: 'BDS', institution: 'PMS Dental college, Trivandrum, Kerala', year: '2018' }
+      { degree: 'BDS', institution: 'PMS Dental College, Trivandrum, Kerala', year: '2018' },
     ],
     languages: ['English', 'Arabic', 'Hindi', 'Tamil', 'Malayalam'],
     awards: [],
     image: '/Dr.asna-haroon-gp-dentist.png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['Patient Diagnosis and Treatment Planning', 'Cosmetic and Restorative Dentistry', 'Root Canal Treatments (Rotary and Hand)', 'Pediatric Dental Care and Patient Counseling', 'Prosthetic Rehabilitation including Post Core, Crown, FPD, RPD, Complete Denture', 'Scaling, Polishing and Preventive Dentistry']
+    conditions: [
+      'Patient Diagnosis and Treatment Planning',
+      'Cosmetic and Restorative Dentistry',
+      'Root Canal Treatments (Rotary and Hand)',
+      'Pediatric Dental Care and Patient Counseling',
+      'Prosthetic Rehabilitation (Post Core, Crown, FPD, RPD, Complete Denture)',
+      'Scaling, Polishing and Preventive Dentistry',
+    ],
   },
   {
     slug: 'dr-jibran',
@@ -75,13 +105,31 @@ export const doctors: Doctor[] = [
     bio: 'Dr. Jibran is a GP dentist with 12+ years of professional experience offering comprehensive dental care, root canal treatments, and cosmetic dental procedures.',
     experience: 12,
     education: [
-      { degree: 'Bachelor of Dental Surgery (BDS)', institution: 'Rajiv Gandhi University of Health Sciences, Karnataka, India', year: '2014' }
+      {
+        degree: 'Bachelor of Dental Surgery (BDS)',
+        institution: 'Rajiv Gandhi University of Health Sciences, Karnataka, India',
+        year: '2014',
+      },
     ],
     languages: ['English', 'Urdu', 'Hindi', 'Arabic'],
     awards: [],
-    image: '/Dr. Jibran(GP Dentist).png',
+    image: '/Dr.%20Jibran(GP%20Dentist).png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['General Dentistry', 'Restorative Dentistry', 'Endodontics', 'Aesthetic Dentistry', 'Oral Surgery', 'Laser Dentistry', 'Prosthodontics (Crowns & Bridges)', 'Preventive Dentistry', 'Root Canal Treatment', 'Dental Extractions', 'Impacted Wisdom Tooth Surgery', 'Veneers', 'Teeth Bleaching']
+    conditions: [
+      'General Dentistry',
+      'Restorative Dentistry',
+      'Endodontics',
+      'Aesthetic Dentistry',
+      'Oral Surgery',
+      'Laser Dentistry',
+      'Prosthodontics (Crowns & Bridges)',
+      'Preventive Dentistry',
+      'Root Canal Treatment',
+      'Dental Extractions',
+      'Impacted Wisdom Tooth Surgery',
+      'Veneers',
+      'Teeth Bleaching',
+    ],
   },
   {
     slug: 'dr-shameena-zahid',
@@ -92,13 +140,24 @@ export const doctors: Doctor[] = [
     bio: 'Dr. Shameena Zahid is a GP dentist with 8+ years of experience offering comprehensive dental check-ups, tooth-colored fillings, sealants, and pediatric dental care.',
     experience: 8,
     education: [
-      { degree: 'BDS', institution: 'Recognized Dental College', year: '2018' }
+      { degree: 'BDS', institution: 'Recognized Dental College', year: '2018' },
     ],
     languages: ['English', 'Hindi', 'Malayalam', 'Tamil', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr. Shameena Zahid(GP Dentist).png',
+    image: '/Dr.%20Shameena%20Zahid(GP%20Dentist).png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['Dental check up and oral examination', 'Root canal treatments', 'Anterior and posterior tooth coloured fillings', 'Crown and bridge', 'Complete and partial dentures', 'Scaling and polishing', 'Minor gingival surgeries', 'Extractions', 'Fluoride treatment', 'Pediatric Dental Care']
+    conditions: [
+      'Dental Check-Up and Oral Examination',
+      'Root Canal Treatments',
+      'Anterior and Posterior Tooth-Coloured Fillings',
+      'Crown and Bridge',
+      'Complete and Partial Dentures',
+      'Scaling and Polishing',
+      'Minor Gingival Surgeries',
+      'Extractions',
+      'Fluoride Treatment',
+      'Pediatric Dental Care',
+    ],
   },
   {
     slug: 'dr-thasneem',
@@ -106,16 +165,28 @@ export const doctors: Doctor[] = [
     title: 'Orthodontist',
     specialty: 'Orthodontics',
     departmentSlug: 'dentistry',
-    bio: 'Dr. Thasneem is a specialist Orthodontist dedicated to correcting misaligned teeth and jaws, offering advanced braces and clear aligner treatments for all ages.',
+    bio: 'Dr. Thasneem is a specialist Orthodontist in Sharjah dedicated to correcting misaligned teeth and jaws, offering braces and clear aligner treatments for all ages.',
     experience: 8,
     education: [
-      { degree: 'Master of Dental Surgery (MDS) in Orthodontics', institution: 'Recognized Dental University', year: '2018' }
+      {
+        degree: 'Master of Dental Surgery (MDS) in Orthodontics',
+        institution: 'Recognized Dental University',
+        year: '2018',
+      },
     ],
     languages: ['English', 'Hindi', 'Malayalam', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr. Thasneem(Orthodontist).png',
+    image: '/Dr.%20Thasneem(Orthodontist).png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['Metal Braces', 'Ceramic Braces', 'Clear Aligners', 'Crowded Teeth', 'Jaw Alignment Correction', 'Preventive and Interceptive Orthodontics', 'Retainer Management']
+    conditions: [
+      'Metal Braces',
+      'Ceramic Braces',
+      'Clear Aligners',
+      'Crowded Teeth',
+      'Jaw Alignment Correction',
+      'Preventive and Interceptive Orthodontics',
+      'Retainer Management',
+    ],
   },
   {
     slug: 'dr-shamsunnisa-hasham',
@@ -123,16 +194,27 @@ export const doctors: Doctor[] = [
     title: 'Hijama Specialist',
     specialty: 'Hijama / Cupping Therapy',
     departmentSlug: 'alternative-medicine',
-    bio: 'Dr. Shamsunnisa Hasham is an experienced Hijama specialist offering traditional wet and dry cupping therapy to promote holistic healing and pain relief.',
+    bio: 'Dr. Shamsunnisa Hasham is an experienced Hijama specialist in Sharjah offering wet and dry cupping therapy for pain relief, recovery, and wellness.',
     experience: 6,
     education: [
-      { degree: 'Certification in Hijama & Alternative Medicine', institution: 'Recognized Institute', year: '2020' }
+      {
+        degree: 'Certification in Hijama & Alternative Medicine',
+        institution: 'Recognized Institute',
+        year: '2020',
+      },
     ],
     languages: ['English', 'Hindi', 'Urdu', 'Arabic'],
     awards: [],
-    image: '/Dr. Shamsunnisa Hasham(Hijama).png',
+    image: '/Dr.%20Shamsunnisa%20Hasham(Hijama).png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['Wet Cupping (Hijama)', 'Dry Cupping', 'Chronic Pain Management', 'Detoxification & Wellness', 'Blood Circulation Improvement', 'Musculoskeletal Stiffness']
+    conditions: [
+      'Wet Cupping (Hijama)',
+      'Dry Cupping',
+      'Chronic Pain Management',
+      'Detoxification & Wellness',
+      'Blood Circulation Improvement',
+      'Musculoskeletal Stiffness',
+    ],
   },
   {
     slug: 'dr-amna-habib-hassan',
@@ -140,16 +222,23 @@ export const doctors: Doctor[] = [
     title: 'GP Doctor',
     specialty: 'General Medicine',
     departmentSlug: 'general-medicine',
-    bio: 'Dr. Amna Habib Hassan is a General Practice physician providing comprehensive primary healthcare, preventive screenings, and management of acute and chronic conditions.',
+    bio: 'Dr. Amna Habib Hassan is a General Practice physician in Sharjah providing comprehensive primary healthcare, preventive screenings, and acute or chronic care.',
     experience: 7,
     education: [
-      { degree: 'MBBS', institution: '', year: '2019' }
+      { degree: 'MBBS', institution: 'Recognized Medical University', year: '2019' },
     ],
     languages: ['English', 'Arabic', 'Hindi'],
     awards: [],
-    image: '/Dr. Amna Habib Hassan-GP Doctor.png',
+    image: '/Dr.%20Amna%20Habib%20Hassan-GP%20Doctor.png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['General Medical Consultation', 'Acute Infections & Viral Illnesses', 'Hypertension Management', 'Diabetes Care', 'Preventive Health Checkups', 'Routine Health Screenings']
+    conditions: [
+      'General Medical Consultation',
+      'Acute Infections & Viral Illnesses',
+      'Hypertension Management',
+      'Diabetes Care',
+      'Preventive Health Checkups',
+      'Routine Health Screenings',
+    ],
   },
   {
     slug: 'dr-heena-kauser-mohammed',
@@ -157,16 +246,22 @@ export const doctors: Doctor[] = [
     title: 'GP Doctor',
     specialty: 'General Medicine',
     departmentSlug: 'general-medicine',
-    bio: 'Dr. Heena Kauser Mohammed is a General Practitioner dedicated to diagnosing and treating a wide array of general health issues with a patient-centered approach.',
+    bio: 'Dr. Heena Kauser Mohammed is a General Practitioner dedicated to diagnosing and treating general health concerns with patient-focused primary care.',
     experience: 6,
     education: [
-      { degree: 'MBBS', institution: '', year: '' }
+      { degree: 'MBBS', institution: 'Recognized Medical University', year: '2020' },
     ],
     languages: ['English', 'Hindi', 'Urdu', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr. Heena Kauser Mohammed-GP Doctor.png',
+    image: '/Dr.%20Heena%20Kauser%20Mohammed-GP%20Doctor.png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['Primary Healthcare', 'Common Cold & Flu', 'Minor Injuries & Wound Care', 'Lifestyle Disease Management', 'Health & Wellness Counseling']
+    conditions: [
+      'Primary Healthcare',
+      'Common Cold & Flu',
+      'Minor Injuries & Wound Care',
+      'Lifestyle Disease Management',
+      'Health & Wellness Counseling',
+    ],
   },
   {
     slug: 'dr-iffath',
@@ -174,16 +269,22 @@ export const doctors: Doctor[] = [
     title: 'GP Doctor',
     specialty: 'General Medicine',
     departmentSlug: 'general-medicine',
-    bio: 'Dr. Iffath is a General Practitioner focused on delivering expert outpatient primary care, wellness advice, and effective treatment plans for acute and chronic ailments.',
+    bio: 'Dr. Iffath is a General Practitioner delivering outpatient primary care, wellness guidance, and treatment plans for acute and chronic conditions.',
     experience: 6,
     education: [
-      { degree: 'MBBS', institution: '', year: '' }
+      { degree: 'MBBS', institution: 'Recognized Medical University', year: '2020' },
     ],
     languages: ['English', 'Hindi', 'Tamil', 'Malayalam'],
     awards: [],
-    image: '/Dr. Iffath-GP Doctor.png',
+    image: '/Dr.%20Iffath-GP%20Doctor.png',
     availability: 'Available on appointment - Everyday',
-    conditions: ['Outpatient Care', 'Fever & Respiratory Infections', 'Digestive Health Issues', 'Basic Health Assessments', 'Chronic Disease Screening']
+    conditions: [
+      'Outpatient Care',
+      'Fever & Respiratory Infections',
+      'Digestive Health Issues',
+      'Basic Health Assessments',
+      'Chronic Disease Screening',
+    ],
   },
   {
     slug: 'dr-vandana-pal-bansal',
@@ -191,17 +292,22 @@ export const doctors: Doctor[] = [
     title: 'Specialist Obstetrics & Gynaecologist',
     specialty: "Women's Health",
     departmentSlug: 'womens-health',
-    bio: 'Dr. Vandana Pal Bansal is a specialist obstetrician and gynaecologist with 22+ years of clinical experience providing expert women’s healthcare, consultations, and ultrasound screenings.',
+    bio: "Dr. Vandana Pal Bansal is a specialist obstetrician and gynaecologist with 22+ years of clinical experience providing women's healthcare, antenatal care, and ultrasound screening in Sharjah.",
     experience: 22,
     education: [
-      { degree: 'MBBS, MS', institution: '', year: '2004' }
+      { degree: 'MBBS, MS', institution: 'Recognized Medical University', year: '2004' },
     ],
     languages: ['English', 'Hindi'],
     awards: [],
     image: '/Vandana.webp',
     availability: 'Sat – Thu, 9:00 AM – 9:00 PM',
-    conditions: ['Gynaecology Consultation', 'Ultrasound Screening', 'Antenatal Care', 'Early Risk Detection']
-  }
+    conditions: [
+      'Gynaecology Consultation',
+      'Ultrasound Screening',
+      'Antenatal Care',
+      'Early Risk Detection',
+    ],
+  },
 ];
 
 export function getDoctor(slug: string) {

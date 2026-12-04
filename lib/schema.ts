@@ -1,27 +1,54 @@
 import { siteConfig } from './site';
 
+function toAbsoluteUrl(pathOrUrl: string): string {
+  if (!pathOrUrl) return `${siteConfig.url}/og-image.jpg`;
+  if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
+    return pathOrUrl;
+  }
+  const base = siteConfig.url.replace(/\/+$/, '');
+  const cleanPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  return `${base}${cleanPath}`;
+}
+
 export function organizationSchema() {
+  const base = siteConfig.url.replace(/\/+$/, '');
+
   return {
     '@context': 'https://schema.org',
-    '@type': ['MedicalOrganization', 'MedicalClinic', 'LocalBusiness'],
-    '@id': `${siteConfig.url}/#organization`,
+    '@type': ['MedicalClinic', 'MedicalOrganization', 'LocalBusiness'],
+    '@id': `${base}/#organization`,
     name: 'Manha Medical Center',
-    alternateName: 'Wellcare Medical Center', // Added for dual-brand recognition
-    url: siteConfig.url,
-    logo: `${siteConfig.url}/logo.svg`,
-    image: `${siteConfig.url}/og-image.jpg`,
+    alternateName: ['Wellcare Medical Center', 'Manha Medical Center Sharjah'],
+    url: base,
+    logo: `${base}/logo.svg`,
+    image: `${base}/og-image.jpg`,
     description: siteConfig.description,
     telephone: siteConfig.phone,
     email: siteConfig.email,
-    priceRange: '$$$',
+    priceRange: '$$',
+    isAcceptingNewPatients: true,
     medicalSpecialty: [
-      'FamilyMedicine',
+      'PrimaryCare',
       'Pediatric',
       'Dentistry',
-      'Gynecology',
+      'Gynecologic',
       'Orthodontics',
       'InternalMedicine',
-      'Hijama', // Added for local search visibility
+    ],
+    availableService: [
+      { '@type': 'MedicalProcedure', name: 'Family Medicine & General Consultation' },
+      { '@type': 'MedicalProcedure', name: 'Pediatrics & Child Care' },
+      { '@type': 'MedicalProcedure', name: 'General & Cosmetic Dentistry' },
+      { '@type': 'MedicalProcedure', name: 'Orthodontics & Braces' },
+      { '@type': 'MedicalProcedure', name: 'Obstetrics & Gynecology' },
+      { '@type': 'MedicalProcedure', name: 'Internal Medicine' },
+      { '@type': 'MedicalTherapy', name: 'Hijama Cupping Therapy' },
+    ],
+    areaServed: [
+      { '@type': 'Place', name: 'Muwaileh, Sharjah' },
+      { '@type': 'Place', name: 'Al Zahia, Sharjah' },
+      { '@type': 'Place', name: 'University City, Sharjah' },
+      { '@type': 'City', name: 'Sharjah' },
     ],
     address: {
       '@type': 'PostalAddress',
@@ -36,12 +63,11 @@ export function organizationSchema() {
       latitude: siteConfig.geo.lat,
       longitude: siteConfig.geo.lng,
     },
-    // Optimized for local search visibility
-    openingHoursSpecification: siteConfig.hours.map((h) => ({
+    openingHoursSpecification: siteConfig.hours.map((h: any) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: h.day,
-      opens: '08:00',
-      closes: '23:00',
+      opens: h.opens || '08:00',
+      closes: h.closes || '23:00',
     })),
     contactPoint: [
       {
@@ -49,22 +75,31 @@ export function organizationSchema() {
         telephone: siteConfig.phone,
         contactType: 'appointments',
         areaServed: 'AE',
-        availableLanguage: ['English', 'Arabic'],
+        availableLanguage: ['English', 'Arabic', 'Malayalam', 'Hindi', 'Urdu'],
       },
-      {
-        '@type': 'ContactPoint',
-        telephone: siteConfig.emergency,
-        contactType: 'emergency',
-        availableLanguage: ['English', 'Arabic'],
-      },
+      ...(siteConfig.emergency
+        ? [
+            {
+              '@type': 'ContactPoint',
+              telephone: siteConfig.emergency,
+              contactType: 'emergency',
+              areaServed: 'AE',
+              availableLanguage: ['English', 'Arabic'],
+            },
+          ]
+        : []),
     ],
-    sameAs: Object.values(siteConfig.social),
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: siteConfig.rating.value,
-      reviewCount: siteConfig.rating.count,
-      bestRating: '5',
-    },
+    sameAs: Object.values(siteConfig.social || {}).filter(Boolean),
+    ...(siteConfig.rating?.value && siteConfig.rating?.count
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: siteConfig.rating.value,
+            reviewCount: siteConfig.rating.count,
+            bestRating: '5',
+          },
+        }
+      : {}),
   };
 }
 
@@ -77,18 +112,20 @@ export function physicianSchema(doctor: {
   languages: string[];
   image: string;
 }) {
+  const base = siteConfig.url.replace(/\/+$/, '');
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Physician',
+    '@id': `${base}/doctors/${doctor.slug}#physician`,
     name: doctor.name,
     jobTitle: doctor.title,
     medicalSpecialty: doctor.specialty,
     description: doctor.bio,
-    image: doctor.image,
-    url: `${siteConfig.url}/doctors/${doctor.slug}`,
+    image: toAbsoluteUrl(doctor.image),
+    url: `${base}/doctors/${doctor.slug}`,
     knowsLanguage: doctor.languages,
-    worksFor: { '@id': `${siteConfig.url}/#organization` },
-    hospital: { '@id': `${siteConfig.url}/#organization` },
+    worksFor: { '@id': `${base}/#organization` },
   };
 }
 
@@ -98,14 +135,28 @@ export function medicalSpecialtySchema(dept: {
   description: string;
   treatments: { name: string; description: string }[];
 }) {
+  const base = siteConfig.url.replace(/\/+$/, '');
+
   return {
     '@context': 'https://schema.org',
-    '@type': 'MedicalSpecialty',
-    name: dept.name,
+    '@type': 'MedicalWebPage',
+    name: `${dept.name} at Manha Medical Center Sharjah`,
     description: dept.description,
-    url: `${siteConfig.url}/departments/${dept.slug}`,
-    medicine: dept.treatments.map((t) => t.name),
-    provider: { '@id': `${siteConfig.url}/#organization` },
+    url: `${base}/departments/${dept.slug}`,
+    about: {
+      '@type': 'MedicalClinic',
+      '@id': `${base}/#organization`,
+      availableService: dept.treatments.map((t) => ({
+        '@type': 'MedicalProcedure',
+        name: t.name,
+        description: t.description,
+      })),
+    },
+    mainEntity: dept.treatments.map((t) => ({
+      '@type': 'MedicalProcedure',
+      name: t.name,
+      description: t.description,
+    })),
   };
 }
 
@@ -119,18 +170,20 @@ export function articleSchema(article: {
   datePublished: string;
   dateModified: string;
 }) {
+  const base = siteConfig.url.replace(/\/+$/, '');
+
   return {
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
     headline: article.title,
     description: article.description,
-    image: article.image,
-    url: `${siteConfig.url}/blog/${article.slug}`,
+    image: toAbsoluteUrl(article.image),
+    url: `${base}/blog/${article.slug}`,
     datePublished: article.datePublished,
     dateModified: article.dateModified,
     author: { '@type': 'Person', name: article.author },
-    reviewer: { '@type': 'Person', name: article.reviewer },
-    publisher: { '@id': `${siteConfig.url}/#organization` },
+    reviewedBy: { '@type': 'Person', name: article.reviewer },
+    publisher: { '@id': `${base}/#organization` },
     lastReviewed: article.dateModified,
   };
 }
@@ -148,6 +201,8 @@ export function faqSchema(faqs: { q: string; a: string }[]) {
 }
 
 export function breadcrumbSchema(items: { name: string; url: string }[]) {
+  const base = siteConfig.url.replace(/\/+$/, '');
+
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -155,12 +210,14 @@ export function breadcrumbSchema(items: { name: string; url: string }[]) {
       '@type': 'ListItem',
       position: i + 1,
       name: item.name,
-      item: `${siteConfig.url}${item.url}`,
+      item: `${base}${item.url.startsWith('/') ? item.url : `/${item.url}`}`,
     })),
   };
 }
 
-export function speakableSchema(cssSelector: string[]) {
+export function speakableSchema(cssSelector: string[], pagePath = '') {
+  const base = siteConfig.url.replace(/\/+$/, '');
+
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -168,18 +225,20 @@ export function speakableSchema(cssSelector: string[]) {
       '@type': 'SpeakableSpecification',
       cssSelector,
     },
-    url: siteConfig.url,
+    url: pagePath ? `${base}${pagePath.startsWith('/') ? pagePath : `/${pagePath}`}` : base,
   };
 }
 
 export function searchActionSchema() {
+  const base = siteConfig.url.replace(/\/+$/, '');
+
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    url: siteConfig.url,
+    url: base,
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${siteConfig.url}/search?q={search_term_string}`,
+      target: `${base}/doctors?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   };
