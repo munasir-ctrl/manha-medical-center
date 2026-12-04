@@ -75,12 +75,11 @@
   * {
     @apply border-border;
   }
-  
+
   body {
-    @apply bg-background text-foreground selection:bg-primary/20 selection:text-primary font-sans;
+    @apply bg-background text-foreground selection:bg-primary/20 selection:text-primary font-sans overflow-x-hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
   }
 
@@ -101,11 +100,12 @@
   .container-wide {
     @apply mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12;
   }
+  /* Lighter backdrop blur prevents mobile scroll frame drops */
   .glass {
-    @apply bg-background/80 backdrop-blur-2xl border border-border/80 shadow-xl shadow-black/[0.02];
+    @apply bg-background/95 backdrop-blur-md border border-border/80 shadow-lg shadow-black/[0.03];
   }
   .glass-dark {
-    @apply bg-card/60 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40;
+    @apply bg-card/90 backdrop-blur-md border border-white/10 shadow-xl shadow-black/30;
   }
   .text-gradient {
     @apply bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent;
@@ -113,14 +113,21 @@
   .section-pad {
     @apply py-16 sm:py-24 lg:py-32;
   }
+  /* GPU-composited hover transition instead of transition-all */
   .card-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/40;
+    @apply transition-[transform,box-shadow,border-color] duration-200 ease-out will-change-transform hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/40;
   }
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
+  /* Lightweight radial glow without heavy filter: blur(40px) layer */
   .premium-glow {
-    @apply relative before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-r before:from-primary/20 before:to-accent/20 before:blur-2xl before:opacity-50;
+    @apply relative before:pointer-events-none before:absolute before:-inset-2 before:-z-10 before:rounded-[inherit] before:bg-gradient-to-r before:from-primary/15 before:to-accent/15 before:blur-md before:opacity-70;
+  }
+  /* Skip offscreen paint cost on long below-the-fold sections */
+  .lazy-section {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 650px;
   }
 }
 
@@ -140,7 +147,7 @@
   }
   .bg-grid-pattern {
     background-size: 32px 32px;
-    background-image: 
+    background-image:
       linear-gradient(to right, hsl(var(--border) / 0.25) 1px, transparent 1px),
       linear-gradient(to bottom, hsl(var(--border) / 0.25) 1px, transparent 1px);
   }

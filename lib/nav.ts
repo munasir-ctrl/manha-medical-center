@@ -2,7 +2,21 @@ import { departments } from './departments';
 import { doctors } from './doctors';
 import { healthPackages } from './content';
 
-export const navLinks = [
+export type NavItem = {
+  title: string;
+  href: string;
+  description: string;
+  icon: string;
+};
+
+export type NavLink = {
+  title: string;
+  href: string;
+  mega: boolean;
+  items: NavItem[];
+};
+
+export const navLinks: NavLink[] = [
   {
     title: 'Departments',
     href: '/departments',
