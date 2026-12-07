@@ -10,6 +10,37 @@ export interface FaqEntry {
   answer: string;
 }
 
+export interface PhysicianSchemaInput {
+  name: string;
+  slug: string;
+  title: string;
+  specialty: string;
+  bio: string;
+  languages?: string[];
+  image?: string;
+}
+
+export interface DepartmentSchemaInput {
+  name: string;
+  shortName?: string;
+  slug: string;
+  description: string;
+  image?: string;
+}
+
+export interface ArticleSchemaInput {
+  title: string;
+  slug: string;
+  description?: string;
+  excerpt?: string;
+  image?: string;
+  author: string;
+  reviewer?: string;
+  category?: string;
+  datePublished: string;
+  dateModified: string;
+}
+
 export function absoluteUrl(path = '/'): string {
   const base = siteConfig.url.trim().replace(/\/+$/, '');
   const cleanPath = path.trim();
@@ -38,9 +69,8 @@ export function organizationSchema() {
         ],
         url: clinicUrl,
         telephone: siteConfig.phone,
-        email: 'info@manhamc.ae',
-        description:
-          'Manha Medical Center (formerly Wellcare Medical Center) is a multi-specialty medical clinic in Commercial Muwailah, Sharjah, UAE, offering family medicine, pediatrics, gynecology, general dentistry, orthodontics, laboratory diagnostics, and Hijama therapy.',
+        email: siteConfig.email,
+        description: siteConfig.description,
         medicalSpecialty: [
           'GeneralPractice',
           'Pediatric',
@@ -50,24 +80,23 @@ export function organizationSchema() {
           'Pathology',
         ],
         isAcceptingNewPatients: true,
-        priceRange: '$$',
+        priceRange: siteConfig.priceRange,
         address: {
           '@type': 'PostalAddress',
-          streetAddress:
-            'Building #6, Ground Floor, Commercial Muwailah, Near Med7 Pharmacy, Opposite Nesto Hypermarket',
-          addressLocality: 'Sharjah',
-          addressRegion: 'Sharjah',
-          addressCountry: 'AE',
+          streetAddress: siteConfig.address.street,
+          addressLocality: siteConfig.address.city,
+          addressRegion: siteConfig.address.emirate,
+          addressCountry: siteConfig.address.countryCode,
         },
         geo: {
           '@type': 'GeoCoordinates',
-          latitude: 25.3029,
-          longitude: 55.4465,
+          latitude: siteConfig.geo.lat,
+          longitude: siteConfig.geo.lng,
         },
         areaServed: [
-          { '@type': 'City', name: 'Sharjah' },
-          { '@type': 'Place', name: 'Commercial Muwailah, Sharjah' },
-          { '@type': 'Country', name: 'United Arab Emirates' },
+          { '@type': 'City', name: siteConfig.address.city },
+          { '@type': 'Place', name: `${siteConfig.address.area}, ${siteConfig.address.city}` },
+          { '@type': 'Country', name: siteConfig.address.country },
         ],
         hasMap: 'https://maps.google.com/?q=Manha+Medical+Center+Muwailah+Sharjah',
         openingHoursSpecification: [
@@ -82,8 +111,8 @@ export function organizationSchema() {
               'Saturday',
               'Sunday',
             ],
-            opens: '08:00',
-            closes: '22:00',
+            opens: siteConfig.openingHours24h.opens,
+            closes: siteConfig.openingHours24h.closes,
           },
         ],
         potentialAction: {
@@ -104,8 +133,7 @@ export function organizationSchema() {
         '@id': `${clinicUrl}#website`,
         url: clinicUrl,
         name: siteConfig.name,
-        description:
-          'Official website of Manha Medical Center in Commercial Muwailah, Sharjah, UAE.',
+        description: `Official website of ${siteConfig.name} in ${siteConfig.address.area}, ${siteConfig.address.city}, ${siteConfig.address.country}.`,
         inLanguage: ['en', 'ar'],
         publisher: {
           '@id': `${clinicUrl}#clinic`,
@@ -186,5 +214,93 @@ export function medicalWebPageSchema(params: {
       : {}),
     ...(params.datePublished ? { datePublished: params.datePublished } : {}),
     ...(params.dateModified ? { dateModified: params.dateModified } : {}),
+  };
+}
+
+export function physicianSchema(doctor: PhysicianSchemaInput) {
+  const clinicId = `${absoluteUrl('/')}#clinic`;
+  const doctorUrl = absoluteUrl(`/doctors/${doctor.slug}`);
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Physician',
+    '@id': `${doctorUrl}#physician`,
+    name: doctor.name,
+    jobTitle: doctor.title,
+    description: doctor.bio,
+    url: doctorUrl,
+    ...(doctor.image ? { image: absoluteUrl(doctor.image) } : {}),
+    medicalSpecialty: doctor.specialty,
+    ...(doctor.languages && doctor.languages.length > 0
+      ? { knowsLanguage: doctor.languages }
+      : {}),
+    worksFor: {
+      '@id': clinicId,
+    },
+  };
+}
+
+export function medicalSpecialtySchema(dept: DepartmentSchemaInput) {
+  const clinicId = `${absoluteUrl('/')}#clinic`;
+  const deptUrl = absoluteUrl(`/departments/${dept.slug}`);
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalWebPage',
+    '@id': `${deptUrl}#webpage`,
+    name: dept.name,
+    description: dept.description,
+    url: deptUrl,
+    ...(dept.image ? { primaryImageOfPage: absoluteUrl(dept.image) } : {}),
+    isPartOf: {
+      '@id': `${absoluteUrl('/')}#website`,
+    },
+    publisher: {
+      '@id': clinicId,
+    },
+    about: {
+      '@type': 'MedicalSpecialty',
+      name: dept.name,
+    },
+  };
+}
+
+export function articleSchema(article: ArticleSchemaInput) {
+  const clinicId = `${absoluteUrl('/')}#clinic`;
+  const articleUrl = absoluteUrl(`/blog/${article.slug}`);
+  const summary = article.description || article.excerpt || article.title;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalWebPage',
+    '@id': `${articleUrl}#article`,
+    headline: article.title,
+    name: article.title,
+    description: summary,
+    url: articleUrl,
+    ...(article.image ? { image: absoluteUrl(article.image) } : {}),
+    datePublished: article.datePublished,
+    dateModified: article.dateModified,
+    ...(article.category ? { articleSection: article.category } : {}),
+    author: {
+      '@type': 'Person',
+      name: article.author,
+      worksFor: { '@id': clinicId },
+    },
+    ...(article.reviewer
+      ? {
+          reviewedBy: {
+            '@type': 'Person',
+            name: article.reviewer,
+            worksFor: { '@id': clinicId },
+          },
+        }
+      : {}),
+    publisher: {
+      '@id': clinicId,
+    },
+    isPartOf: {
+      '@id': `${absoluteUrl('/')}#website`,
+    },
   };
 }
