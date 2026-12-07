@@ -444,8 +444,8 @@ export default function HomePage() {
         <div className="container-wide">
           <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {[
-              { value: '45+', label: 'Specialists & Clinicians' },
-              { value: '120K+', label: 'Patient Visits Served' },
+              { value: '10+', label: 'Specialists & Clinicians' },
+              { value: '10K+', label: 'Patient Visits Served' },
               { value: '30+', label: 'Insurance Networks' },
               { value: siteConfig.time, label: `Open ${siteConfig.days}` },
             ].map((stat) => (
@@ -759,6 +759,12 @@ export default function HomePage() {
                 >
                   {isSubmitting ? 'Submitting...' : 'Request Callback'}
                 </Button>
+
+                {feedbackMessage && (
+                  <p role="status" className="text-center text-xs font-medium text-[#5CE1E6]">
+                    {feedbackMessage}
+                  </p>
+                )}
               </form>
             </div>
           </div>
