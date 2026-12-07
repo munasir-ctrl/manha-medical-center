@@ -1,206 +1,265 @@
-import type { Metadata } from 'next';
+'use client';
+
+import { useMemo, useState, Suspense } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Award, Languages, Sparkles } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Search, UserRound } from 'lucide-react';
 import { doctors } from '@/lib/doctors';
-import { departments } from '@/lib/departments';
 import { siteConfig } from '@/lib/site';
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { CtaBanner } from '@/components/cta-banner';
 import { absoluteUrl, breadcrumbSchema, serializeJsonLd } from '@/lib/schema';
 
-export const metadata: Metadata = {
-  title: 'Our Doctors & Specialists',
-  description:
-    'Meet the qualified doctors and specialists at Manha Medical Center (formerly Wellcare Medical Center) in Commercial Muwailah, Sharjah. Browse by specialty and book your appointment online.',
-  alternates: { canonical: '/doctors' },
-  openGraph: {
-    title: 'Our Doctors & Specialists | Manha Medical Center Sharjah',
-    description:
-      'Browse experienced physicians and specialists at Manha Medical Center in Commercial Muwailah, Sharjah, UAE.',
-    url: '/doctors',
-    type: 'website',
+interface DirectoryDoctor {
+  slug: string;
+  name: string;
+  specialty: string;
+  qualification: string;
+  experience: string;
+}
+
+const FALLBACK_DOCTORS: DirectoryDoctor[] = [
+  {
+    slug: 'sheha-beegum',
+    name: 'Dr. Sheha Beegum',
+    specialty: 'General Practitioner Dentist',
+    qualification: 'BDS',
+    experience: '8+ Years Experience',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Our Doctors & Specialists | Manha Medical Center Sharjah',
-    description:
-      'Qualified doctors and specialists at Manha Medical Center in Commercial Muwailah, Sharjah.',
+  {
+    slug: 'aiswarya-shajeev',
+    name: 'Dr. Aiswarya Shajeev',
+    specialty: 'General Dentist',
+    qualification: 'BDS',
+    experience: '8+ Years Experience',
   },
-};
+];
 
-const formatDisplayName = (name: string) =>
-  /^dr\.?\s/i.test(name.trim()) ? name.trim() : `Dr. ${name.trim()}`;
+function normalizeSlug(raw: string): string {
+  return String(raw || '')
+    .toLowerCase()
+    .trim()
+    .replace(/^dr-/, '');
+}
 
-export default function DoctorsPage() {
-  const breadcrumbItems = [
-    { name: 'Home', url: '/' },
-    { name: 'Doctors', url: '/doctors' },
-  ];
+function readStringField(item: unknown, keys: string[], fallback: string): string {
+  if (!item || typeof item !== 'object') return fallback;
+  const record = item as Record<string, unknown>;
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === 'string' && value.trim().length > 0) {
+      return value.trim();
+    }
+  }
+  return fallback;
+}
 
-  const clinicId = `${absoluteUrl('/')}#clinic`;
+function DoctorsDirectoryContent() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
+  const [query, setQuery] = useState(initialQuery);
+  const [selectedSpecialty, setSelectedSpecialty] = useState('ALL');
 
-  const doctorsDirectorySchema = {
+  const doctorList: DirectoryDoctor[] = useMemo(() => {
+    const base: DirectoryDoctor[] = Array.isArray(doctors)
+      ? doctors.map((d) => {
+          const name = readStringField(d, ['name', 'fullName'], 'Specialist');
+          const rawSlug = readStringField(d, ['slug', 'id'], '');
+          const cleanSlug =
+            normalizeSlug(rawSlug) ||
+            name
+              .toLowerCase()
+              .replace(/^dr\.?\s*/i, '')
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-|-$/g, '');
+
+          return {
+            slug: cleanSlug,
+            name,
+            specialty: readStringField(
+              d,
+              ['specialty', 'specialization', 'role', 'department'],
+              'Clinical Specialist'
+            ),
+            qualification: readStringField(
+              d,
+              ['qualification', 'qualifications', 'degree', 'credentials'],
+              'Licensed Clinician'
+            ),
+            experience: readStringField(
+              d,
+              ['experience', 'experienceText', 'yearsOfExperience'],
+              'Experienced Clinician'
+            ),
+          };
+        })
+      : [];
+
+    const existingSlugs = new Set(base.map((item) => item.slug));
+    for (const extra of FALLBACK_DOCTORS) {
+      if (!existingSlugs.has(extra.slug)) {
+        base.push(extra);
+      }
+    }
+    return base;
+  }, []);
+
+  const specialties = useMemo(() => {
+    const set = new Set<string>();
+    for (const doc of doctorList) {
+      if (doc.specialty) set.add(doc.specialty);
+    }
+    return ['ALL', ...Array.from(set)];
+  }, [doctorList]);
+
+  const filteredDoctors = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return doctorList.filter((doc) => {
+      const matchesSpec =
+        selectedSpecialty === 'ALL' || doc.specialty === selectedSpecialty;
+      if (!matchesSpec) return false;
+      if (!q) return true;
+      return (
+        doc.name.toLowerCase().includes(q) ||
+        doc.specialty.toLowerCase().includes(q) ||
+        doc.qualification.toLowerCase().includes(q)
+      );
+    });
+  }, [doctorList, query, selectedSpecialty]);
+
+  const directorySchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: `Our Doctors & Specialists — ${siteConfig.name}`,
-    description: `Qualified specialists at ${siteConfig.name} in ${siteConfig.address.area}, ${siteConfig.address.city}, UAE.`,
+    name: `Our Doctors — ${siteConfig.name}`,
+    description: `Meet the doctors and specialists at ${siteConfig.name} in ${siteConfig.address.area}, ${siteConfig.address.city}.`,
     url: absoluteUrl('/doctors'),
-    about: {
-      '@id': clinicId,
-    },
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: doctors.length,
-      itemListElement: doctors.map((doc, index) => {
-        const displayName = formatDisplayName(doc.name);
-        const dept = departments.find((d) => d.slug === doc.departmentSlug);
-
-        return {
-          '@type': 'ListItem',
-          position: index + 1,
-          item: {
-            '@type': 'Physician',
-            name: displayName,
-            jobTitle: doc.title,
-            url: absoluteUrl(`/doctors/${doc.slug}`),
-            image: absoluteUrl(doc.image),
-            ...(Array.isArray(doc.languages) && doc.languages.length > 0
-              ? { knowsLanguage: doc.languages }
-              : {}),
-            ...(dept?.shortName
-              ? {
-                  medicalSpecialty: dept.shortName,
-                }
-              : {}),
-            worksFor: {
-              '@id': clinicId,
-            },
-          },
-        };
-      }),
-    },
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-background">
-      <Breadcrumbs items={breadcrumbItems} />
+    <div className="min-h-screen bg-[#FAF9F6] text-[#0F2342] antialiased">
+      {/* Top Editorial Title Bar */}
+      <section className="border-b border-[#0F2342]/10 bg-white py-10 sm:py-14">
+        <div className="container-wide text-center">
+          <p className="text-xs font-bold tracking-[0.2em] text-[#B88A3D] uppercase">
+            {siteConfig.name} • {siteConfig.address.area}, {siteConfig.address.city}
+          </p>
+          <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#0F2342] uppercase sm:text-4xl">
+            Our Clinical Team
+          </h1>
+          <p className="mx-auto mt-2.5 max-w-2xl text-sm text-[#475569] sm:text-base">
+            Experienced dental and medical specialists dedicated to gentle, transparent care in
+            Sharjah.
+          </p>
 
-      <section className="bg-radial-gradient relative py-10 sm:py-16 md:py-24">
-        {/* Background decorative grid */}
-        <div
-          className="bg-grid-pattern/30 pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        />
+          {/* Filter & Search Bar */}
+          <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
+            <select
+              aria-label="Select by specialisation"
+              value={selectedSpecialty}
+              onChange={(e) => setSelectedSpecialty(e.target.value)}
+              className="min-h-[46px] flex-1 rounded-sm border border-[#CBD5E1] bg-white px-3.5 text-xs font-semibold tracking-wider text-[#0F2342] uppercase focus:border-[#0284C7] focus:outline-none"
+            >
+              {specialties.map((spec) => (
+                <option key={spec} value={spec}>
+                  {spec === 'ALL' ? 'SELECT BY SPECIALISATION' : spec}
+                </option>
+              ))}
+            </select>
 
-        <div className="container-wide relative z-10 px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-16">
-            <span className="bg-primary-soft text-primary mb-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm sm:mb-4">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Our Medical Team • Sharjah</span>
-            </span>
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground text-balance sm:text-4xl md:text-5xl">
-              Meet our <span className="text-gradient">specialists</span>
-            </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground text-pretty sm:mt-4 sm:text-lg md:text-xl">
-              Experienced doctors and specialists at {siteConfig.name} in {siteConfig.address.area},{' '}
-              {siteConfig.address.city} committed to compassionate, evidence-based care for your
-              family.
-            </p>
-          </div>
-
-          {/* Doctors Grid - Optimized for mobile & tablet layout */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8 xl:grid-cols-4">
-            {doctors.map((doc) => {
-              const dept = departments.find((d) => d.slug === doc.departmentSlug);
-              const displayName = formatDisplayName(doc.name);
-
-              return (
-                <Link
-                  key={doc.slug}
-                  href={`/doctors/${doc.slug}`}
-                  className="group focus-ring block h-full rounded-2xl sm:rounded-3xl"
-                >
-                  <article className="card-hover glass flex h-full flex-row overflow-hidden rounded-2xl border border-border/80 shadow-sm transition-all duration-300 hover:shadow-2xl sm:flex-col sm:rounded-3xl">
-                    <div className="relative w-28 shrink-0 overflow-hidden bg-muted sm:aspect-[4/5] sm:w-full">
-                      <img
-                        src={doc.image}
-                        alt={`${displayName}, ${doc.title} at ${siteConfig.name}`}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div
-                        className="absolute inset-0 hidden bg-gradient-to-t from-black/80 via-black/20 to-transparent sm:block"
-                        aria-hidden="true"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 hidden p-5 text-white sm:block">
-                        <h2 className="font-display text-xl font-bold leading-snug">
-                          {displayName}
-                        </h2>
-                        <p className="mt-0.5 text-sm font-medium text-white/80">{doc.title}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex min-w-0 flex-1 flex-col justify-between bg-card/50 p-3.5 backdrop-blur-sm sm:p-6">
-                      <div>
-                        {/* Mobile title & specialty header */}
-                        <div className="mb-2 sm:hidden">
-                          <h2 className="font-display text-base font-bold leading-snug text-foreground">
-                            {displayName}
-                          </h2>
-                          <p className="text-xs font-medium text-muted-foreground">{doc.title}</p>
-                        </div>
-
-                        <div className="mb-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-muted-foreground sm:mb-3 sm:gap-3 sm:text-xs">
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-secondary/80 px-2 py-1 sm:px-2.5">
-                            <Award
-                              className="h-3 w-3 shrink-0 text-primary sm:h-3.5 sm:w-3.5"
-                              aria-hidden="true"
-                            />
-                            <span className="tabular-nums">{doc.experience}+ yrs</span>
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-secondary/80 px-2 py-1 sm:px-2.5">
-                            <Languages
-                              className="h-3 w-3 shrink-0 text-primary sm:h-3.5 sm:w-3.5"
-                              aria-hidden="true"
-                            />
-                            <span className="tabular-nums">{doc.languages.length} langs</span>
-                          </span>
-                        </div>
-
-                        {dept?.shortName && (
-                          <div className="text-[11px] font-semibold uppercase tracking-wider text-primary sm:text-xs">
-                            {dept.shortName}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="mt-3 flex min-h-[44px] items-center justify-between border-t border-border/60 pt-2 text-xs font-semibold text-primary sm:mt-4 sm:pt-3 sm:text-sm">
-                        <span>View profile</span>
-                        <ArrowRight
-                          className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </div>
-                  </article>
-                </Link>
-              );
-            })}
+            <div className="relative flex-1">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search doctor or specialty..."
+                aria-label="Search doctors"
+                className="min-h-[46px] w-full rounded-sm border border-[#CBD5E1] bg-white pr-10 pl-3.5 text-sm text-[#0F2342] placeholder:text-[#94A3B8] focus:border-[#0284C7] focus:outline-none"
+              />
+              <Search
+                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                aria-hidden="true"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      <CtaBanner />
+      {/* Doctor Cards Grid */}
+      <section className="py-12 sm:py-16">
+        <div className="container-wide">
+          {filteredDoctors.length === 0 ? (
+            <div className="rounded-xl border border-[#0F2342]/10 bg-white p-10 text-center">
+              <p className="text-base font-semibold text-[#0F2342]">
+                No doctors matched your filter.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setSelectedSpecialty('ALL');
+                }}
+                className="mt-4 inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#0F2342] px-5 text-xs font-semibold text-white uppercase"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {filteredDoctors.map((doc) => (
+                <Link
+                  key={doc.slug}
+                  href={`/doctors/${doc.slug}`}
+                  className="group flex flex-col overflow-hidden rounded-xl border border-[#0F2342]/10 bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#B88A3D]/50 hover:shadow-lg"
+                >
+                  {/* Clean Portrait Frame */}
+                  <div className="relative flex aspect-[4/4.3] w-full items-center justify-center bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50">
+                    <div className="flex flex-col items-center gap-2 text-[#0F2342]/70">
+                      <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B88A3D]/40 bg-white/90 text-[#0F2342] shadow-xs">
+                        <UserRound className="h-10 w-10 text-[#0284C7]" aria-hidden="true" />
+                      </div>
+                      <span className="rounded-full bg-white/90 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-[#0F2342] uppercase">
+                        {doc.qualification}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Centered Gold Name + Specialty Below Image */}
+                  <div className="flex flex-1 flex-col items-center justify-center px-4 py-5 text-center">
+                    <h2 className="font-display text-sm font-bold tracking-wider text-[#B88A3D] uppercase transition-colors group-hover:text-[#0F2342]">
+                      {doc.name}
+                    </h2>
+                    <p className="mt-1.5 text-[11px] font-medium tracking-wider text-[#475569] uppercase">
+                      {doc.specialty}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema(breadcrumbItems)) }}
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbSchema([
+              { name: 'Home', url: '/' },
+              { name: 'Doctors', url: '/doctors' },
+            ])
+          ),
+        }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(doctorsDirectorySchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(directorySchema) }}
       />
     </div>
+  );
+}
+
+export default function DoctorsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" />}>
+      <DoctorsDirectoryContent />
+    </Suspense>
   );
 }
