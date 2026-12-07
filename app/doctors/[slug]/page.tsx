@@ -1,20 +1,31 @@
-'use client';
-
-import { useMemo, useState, Suspense } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { Search, UserRound } from 'lucide-react';
+import {
+  Phone,
+  Mail,
+  Calendar,
+  MessageCircle,
+  MapPin,
+  Languages,
+  Award,
+  Check,
+  ArrowLeft,
+} from 'lucide-react';
 import { doctors } from '@/lib/doctors';
-import { siteConfig } from '@/lib/site';
+import { getPhoneHref, getWhatsAppHref, siteConfig } from '@/lib/site';
 import { absoluteUrl, breadcrumbSchema, serializeJsonLd } from '@/lib/schema';
+import { DoctorPortraitBox } from './doctor-portrait-box';
 
-interface DirectoryDoctor {
+export interface DoctorProfile {
   slug: string;
   name: string;
   specialty: string;
   qualification: string;
   experience: string;
+  locationLabel: string;
+  languages: string;
   photo: string;
+  treatments: string[];
 }
 
 const PHOTO_BY_KEY: Record<string, string> = {
@@ -32,27 +43,51 @@ const PHOTO_BY_KEY: Record<string, string> = {
   'iffath': '/Dr. Iffath-GP Doctor.png',
 };
 
-const FALLBACK_DOCTORS: DirectoryDoctor[] = [
-  {
+const MANHA_DOCTORS: Record<string, DoctorProfile> = {
+  'sheha-beegum': {
     slug: 'sheha-beegum',
     name: 'Dr. Sheha Beegum',
     specialty: 'General Practitioner Dentist',
-    qualification: 'BDS',
+    qualification: 'BDS • 8+ Years Clinical Experience',
     experience: '8+ Years Experience',
+    locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
+    languages: 'English, Malayalam, Hindi',
     photo: '/Dr. Sneha Beegum(GP Dentist).png',
+    treatments: [
+      'Tooth-Colored Composite Fillings',
+      'Root Canal Treatment & Endodontics',
+      'Dental Crowns & Bridges',
+      'Scaling, Polishing & Gum Therapy',
+      'Gentle Tooth Extractions',
+      'Pediatric & Preventive Dental Care',
+      'Smile Aesthetics & Whitening Guidance',
+      'Emergency Dental Pain Relief',
+    ],
   },
-  {
+  'aiswarya-shajeev': {
     slug: 'aiswarya-shajeev',
     name: 'Dr. Aiswarya Shajeev',
     specialty: 'General Dentist',
-    qualification: 'BDS',
+    qualification: 'BDS • 8+ Years Clinical Experience',
     experience: '8+ Years Experience',
+    locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
+    languages: 'English, Malayalam, Hindi',
     photo: '/Dr. Aiswarya Shajeev(GP Dentist).png',
+    treatments: [
+      'Comprehensive Oral Examinations',
+      'Aesthetic Restorations & Veneers',
+      'Restorative Fillings & Sealants',
+      'Periodontal Maintenance & Hygiene',
+      'Restorative Crown & Bridge Care',
+      'Preventive Checkups for Families',
+      'Tooth Sensitivity Management',
+      'Post-Treatment Oral Care Guidance',
+    ],
   },
-];
+};
 
-function cleanSlug(raw: string): string {
-  return String(raw || '')
+export function cleanDoctorSlug(raw: string): string {
+  return decodeURIComponent(raw || '')
     .toLowerCase()
     .trim()
     .replace(/^dr\.?\s*/i, '')
@@ -61,219 +96,290 @@ function cleanSlug(raw: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function readStringField(item: unknown, keys: string[], fallback: string): string {
-  if (!item || typeof item !== 'object') return fallback;
+function readString(item: unknown, keys: string[]): string | undefined {
+  if (!item || typeof item !== 'object') return undefined;
   const record = item as Record<string, unknown>;
   for (const key of keys) {
-    const value = record[key];
-    if (typeof value === 'string' && value.trim().length > 0) {
-      return value.trim();
+    const val = record[key];
+    if (typeof val === 'string' && val.trim().length > 0) {
+      return val.trim();
     }
+  }
+  return undefined;
+}
+
+function readStringArray(item: unknown, keys: string[]): string[] | undefined {
+  if (!item || typeof item !== 'object') return undefined;
+  const record = item as Record<string, unknown>;
+  for (const key of keys) {
+    const val = record[key];
+    if (Array.isArray(val)) {
+      const items = val
+        .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+        .map((entry) => entry.trim());
+      if (items.length > 0) return items;
+    }
+  }
+  return undefined;
+}
+
+function resolvePhotoForDoctor(found: unknown, slug: string, name: string, fallback = ''): string {
+  const nameKey = cleanDoctorSlug(name);
+  if (PHOTO_BY_KEY[slug]) return PHOTO_BY_KEY[slug];
+  if (PHOTO_BY_KEY[nameKey]) return PHOTO_BY_KEY[nameKey];
+
+  const explicitPhoto = readString(found, ['photo', 'image', 'avatar', 'portrait']);
+  if (explicitPhoto) {
+    return explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
   }
   return fallback;
 }
 
-function resolveDoctorPhoto(item: unknown, slug: string, name: string): string {
-  const nameKey = cleanSlug(name);
-  if (PHOTO_BY_KEY[slug]) return PHOTO_BY_KEY[slug];
-  if (PHOTO_BY_KEY[nameKey]) return PHOTO_BY_KEY[nameKey];
+function getDoctor(rawSlug: string): DoctorProfile {
+  const slug = cleanDoctorSlug(rawSlug);
 
-  const explicitPhoto = readStringField(item, ['photo', 'image', 'avatar', 'portrait'], '');
-  if (explicitPhoto) {
-    return explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
-  }
-  return '';
-}
-
-function DoctorCard({ doc }: { doc: DirectoryDoctor }) {
-  const [imgError, setImgError] = useState(false);
-  const src = !imgError && doc.photo ? encodeURI(doc.photo) : '';
-
-  return (
-    <Link
-      href={`/doctors/${doc.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-[#0F2342]/10 bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#B88A3D]/50 hover:shadow-lg"
-    >
-      <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50">
-        {src ? (
-          <img
-            src={src}
-            alt={doc.name}
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-[#0F2342]/70">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B88A3D]/40 bg-white/90 text-[#0F2342] shadow-xs">
-              <UserRound className="h-10 w-10 text-[#0284C7]" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-white/90 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-[#0F2342] uppercase">
-              {doc.qualification}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-5 text-center">
-        <h2 className="font-display text-sm font-bold tracking-wider text-[#B88A3D] uppercase transition-colors group-hover:text-[#0F2342]">
-          {doc.name}
-        </h2>
-        <p className="mt-1.5 text-[11px] font-medium tracking-wider text-[#475569] uppercase">
-          {doc.specialty}
-        </p>
-      </div>
-    </Link>
-  );
-}
-
-function DoctorsDirectoryContent() {
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
-  const [query, setQuery] = useState(initialQuery);
-  const [selectedSpecialty, setSelectedSpecialty] = useState('ALL');
-
-  const doctorList: DirectoryDoctor[] = useMemo(() => {
-    const base: DirectoryDoctor[] = Array.isArray(doctors)
-      ? doctors.map((d) => {
-          const name = readStringField(d, ['name', 'fullName'], 'Specialist');
-          const rawSlug = readStringField(d, ['slug', 'id'], '');
-          const normalized = cleanSlug(rawSlug) || cleanSlug(name);
-
-          return {
-            slug: normalized,
-            name,
-            specialty: readStringField(
-              d,
-              ['specialty', 'specialization', 'role', 'department'],
-              'Clinical Specialist'
-            ),
-            qualification: readStringField(
-              d,
-              ['qualification', 'qualifications', 'degree', 'credentials'],
-              'Licensed Clinician'
-            ),
-            experience: readStringField(
-              d,
-              ['experience', 'experienceText', 'yearsOfExperience'],
-              'Experienced Clinician'
-            ),
-            photo: resolveDoctorPhoto(d, normalized, name),
-          };
-        })
-      : [];
-
-    const existingSlugs = new Set(base.map((item) => item.slug));
-    for (const extra of FALLBACK_DOCTORS) {
-      if (!existingSlugs.has(extra.slug)) {
-        base.push(extra);
-      }
-    }
-    return base;
-  }, []);
-
-  const specialties = useMemo(() => {
-    const set = new Set<string>();
-    for (const doc of doctorList) {
-      if (doc.specialty) set.add(doc.specialty);
-    }
-    return ['ALL', ...Array.from(set)];
-  }, [doctorList]);
-
-  const filteredDoctors = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return doctorList.filter((doc) => {
-      const matchesSpec =
-        selectedSpecialty === 'ALL' || doc.specialty === selectedSpecialty;
-      if (!matchesSpec) return false;
-      if (!q) return true;
-      return (
-        doc.name.toLowerCase().includes(q) ||
-        doc.specialty.toLowerCase().includes(q) ||
-        doc.qualification.toLowerCase().includes(q)
-      );
+  if (Array.isArray(doctors)) {
+    const found = doctors.find((d) => {
+      const dSlug = cleanDoctorSlug(readString(d, ['slug', 'id']) || '');
+      const nSlug = cleanDoctorSlug(readString(d, ['name', 'fullName']) || '');
+      return dSlug === slug || nSlug === slug;
     });
-  }, [doctorList, query, selectedSpecialty]);
 
-  const directorySchema = {
+    if (found) {
+      const preset = MANHA_DOCTORS[slug];
+      const name = readString(found, ['name', 'fullName']) || preset?.name || 'Specialist';
+      const langArray = readStringArray(found, ['languages']);
+      const treatmentArray = readStringArray(found, ['services', 'treatments']);
+
+      return {
+        slug: cleanDoctorSlug(readString(found, ['slug', 'id']) || name) || slug,
+        name,
+        specialty:
+          readString(found, ['specialty', 'specialization', 'role', 'department']) ||
+          preset?.specialty ||
+          'Clinical Specialist',
+        qualification:
+          readString(found, ['qualification', 'qualifications', 'degree', 'credentials']) ||
+          preset?.qualification ||
+          'Licensed Specialist',
+        experience:
+          readString(found, ['experience', 'experienceText', 'yearsOfExperience']) ||
+          preset?.experience ||
+          'Experienced Clinician',
+        locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
+        languages:
+          (langArray && langArray.join(', ')) || preset?.languages || 'English, Arabic',
+        photo: resolvePhotoForDoctor(found, slug, name, preset?.photo || ''),
+        treatments:
+          treatmentArray ||
+          preset?.treatments || [
+            'Clinical Consultation & Diagnosis',
+            'Personalized Treatment Planning',
+            'Follow-Up & Preventive Care',
+          ],
+      };
+    }
+  }
+
+  const preset = MANHA_DOCTORS[slug];
+  if (preset) return preset;
+
+  const formattedName = slug
+    ? `Dr. ${slug
+        .split('-')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ')}`
+    : 'Specialist';
+
+  return {
+    slug: slug || 'specialist',
+    name: formattedName,
+    specialty: 'Clinical Specialist',
+    qualification: 'Licensed Clinician',
+    experience: 'Experienced Clinician',
+    locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
+    languages: 'English, Arabic',
+    photo: PHOTO_BY_KEY[slug] || '',
+    treatments: [
+      'Clinical Consultation & Diagnosis',
+      'Personalized Treatment Planning',
+      'Follow-Up & Preventive Care',
+    ],
+  };
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const doc = getDoctor(slug);
+
+  return {
+    title: `${doc.name} — ${doc.specialty} | ${siteConfig.name}`,
+    description: `${doc.name} (${doc.specialty}) at ${siteConfig.name} in ${doc.locationLabel}. ${doc.qualification}.`,
+    alternates: {
+      canonical: absoluteUrl(`/doctors/${doc.slug}`),
+    },
+  };
+}
+
+export default async function DoctorProfilePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const doc = getDoctor(slug);
+
+  const phoneHref = getPhoneHref(siteConfig.phone);
+  const whatsappHref = getWhatsAppHref(
+    `Hello ${siteConfig.name}, I would like to book an appointment with ${doc.name}.`
+  );
+  const photoSrc = doc.photo ? encodeURI(doc.photo) : '';
+
+  const physicianSchema = {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: `Our Doctors — ${siteConfig.name}`,
-    description: `Meet the doctors and specialists at ${siteConfig.name} in ${siteConfig.address.area}, ${siteConfig.address.city}.`,
-    url: absoluteUrl('/doctors'),
+    '@type': 'Physician',
+    name: doc.name,
+    medicalSpecialty: doc.specialty,
+    ...(photoSrc ? { image: absoluteUrl(photoSrc) } : {}),
+    url: absoluteUrl(`/doctors/${doc.slug}`),
+    worksFor: {
+      '@type': 'MedicalClinic',
+      name: siteConfig.name,
+      url: absoluteUrl('/'),
+    },
   };
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#0F2342] antialiased">
-      <section className="border-b border-[#0F2342]/10 bg-white py-10 sm:py-14">
-        <div className="container-wide text-center">
-          <p className="text-xs font-bold tracking-[0.2em] text-[#B88A3D] uppercase">
-            {siteConfig.name} • {siteConfig.address.area}, {siteConfig.address.city}
-          </p>
-          <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#0F2342] uppercase sm:text-4xl">
-            Our Clinical Team
-          </h1>
-          <p className="mx-auto mt-2.5 max-w-2xl text-sm text-[#475569] sm:text-base">
-            Experienced dental and medical specialists dedicated to gentle, transparent care in
-            Sharjah.
-          </p>
+      <div className="border-b border-[#0F2342]/10 bg-white">
+        <div className="container-wide flex h-12 items-center justify-between text-xs">
+          <Link
+            href="/doctors"
+            className="inline-flex min-h-[40px] items-center gap-1.5 font-semibold text-[#0F2342] hover:text-[#B88A3D]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Back to Our Doctors</span>
+          </Link>
+          <span className="text-[#64748B]">
+            {siteConfig.name} • {siteConfig.days} ({siteConfig.time})
+          </span>
+        </div>
+      </div>
 
-          <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
-            <select
-              aria-label="Select by specialisation"
-              value={selectedSpecialty}
-              onChange={(e) => setSelectedSpecialty(e.target.value)}
-              className="min-h-[46px] flex-1 rounded-sm border border-[#CBD5E1] bg-white px-3.5 text-xs font-semibold tracking-wider text-[#0F2342] uppercase focus:border-[#0284C7] focus:outline-none"
-            >
-              {specialties.map((spec) => (
-                <option key={spec} value={spec}>
-                  {spec === 'ALL' ? 'SELECT BY SPECIALISATION' : spec}
-                </option>
-              ))}
-            </select>
+      <section className="py-10 sm:py-14">
+        <div className="container-wide">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-4">
+              <DoctorPortraitBox
+                name={doc.name}
+                photoSrc={photoSrc}
+                clinicName={siteConfig.name}
+                locationLabel={doc.locationLabel}
+              />
 
-            <div className="relative flex-1">
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search doctor or specialty..."
-                aria-label="Search doctors"
-                className="min-h-[46px] w-full rounded-sm border border-[#CBD5E1] bg-white pr-10 pl-3.5 text-sm text-[#0F2342] placeholder:text-[#94A3B8] focus:border-[#0284C7] focus:outline-none"
-              />
-              <Search
-                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]"
-                aria-hidden="true"
-              />
+              <div className="mt-4 flex items-center justify-center gap-2.5">
+                <Link
+                  href={`/book?doctor=${doc.slug}`}
+                  aria-label={`Book appointment with ${doc.name}`}
+                  title="Book Appointment"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0F2342] shadow-2xs transition-colors hover:border-[#0F2342] hover:bg-[#0F2342] hover:text-white"
+                >
+                  <Calendar className="h-4 w-4" aria-hidden="true" />
+                </Link>
+
+                <a
+                  href={phoneHref}
+                  aria-label={`Call ${siteConfig.name}`}
+                  title="Call Clinic"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0F2342] shadow-2xs transition-colors hover:border-[#0284C7] hover:bg-[#0284C7] hover:text-white"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  aria-label={`Email ${siteConfig.name}`}
+                  title="Send Email"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0F2342] shadow-2xs transition-colors hover:border-[#B88A3D] hover:bg-[#B88A3D] hover:text-white"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`WhatsApp ${doc.name}`}
+                  title="Chat on WhatsApp"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0E8A5F] shadow-2xs transition-colors hover:border-[#0E8A5F] hover:bg-[#0E8A5F] hover:text-white"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="min-w-0 lg:col-span-8">
+              <span className="inline-block rounded-md border border-[#E2E8F0] bg-[#F1F5F9] px-3 py-1 text-xs font-medium text-[#334155]">
+                {doc.specialty}
+              </span>
+
+              <h1 className="font-display mt-3 text-3xl font-bold tracking-wide text-[#B88A3D] uppercase sm:text-4xl">
+                {doc.name}
+              </h1>
+
+              <p className="mt-1.5 text-sm font-semibold text-[#0F2342]">
+                {doc.qualification}
+              </p>
+
+              <div className="mt-6 space-y-2.5 text-sm text-[#334155]">
+                <div className="flex items-center gap-2.5">
+                  <MapPin className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#0F2342]">Location:</strong>{' '}
+                    {doc.locationLabel} ({siteConfig.address.street})
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <Languages className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#0F2342]">Languages:</strong>{' '}
+                    {doc.languages}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <Award className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#0F2342]">Clinic Hours:</strong>{' '}
+                    {siteConfig.days} • {siteConfig.time}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-8 rounded-sm border border-[#B88A3D]/45 bg-white p-6 shadow-2xs sm:p-7">
+                <h2 className="text-xs font-bold tracking-widest text-[#B88A3D] uppercase">
+                  Treatments Offered
+                </h2>
+
+                <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
+                  {doc.treatments.map((treatment) => (
+                    <div key={treatment} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
+                      <Check
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#0F2342]"
+                        aria-hidden="true"
+                      />
+                      <span>{treatment}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="py-12 sm:py-16">
-        <div className="container-wide">
-          {filteredDoctors.length === 0 ? (
-            <div className="rounded-xl border border-[#0F2342]/10 bg-white p-10 text-center">
-              <p className="text-base font-semibold text-[#0F2342]">
-                No doctors matched your filter.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setSelectedSpecialty('ALL');
-                }}
-                className="mt-4 inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#0F2342] px-5 text-xs font-semibold text-white uppercase"
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {filteredDoctors.map((doc) => (
-                <DoctorCard key={doc.slug} doc={doc} />
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
@@ -284,22 +390,15 @@ function DoctorsDirectoryContent() {
             breadcrumbSchema([
               { name: 'Home', url: '/' },
               { name: 'Doctors', url: '/doctors' },
+              { name: doc.name, url: `/doctors/${doc.slug}` },
             ])
           ),
         }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(directorySchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(physicianSchema) }}
       />
     </div>
-  );
-}
-
-export default function DoctorsPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" />}>
-      <DoctorsDirectoryContent />
-    </Suspense>
   );
 }
