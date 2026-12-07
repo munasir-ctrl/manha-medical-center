@@ -2,42 +2,29 @@ import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = siteConfig.url.trim().replace(/\/+$/, '');
   const disallowedPaths = ['/api/'];
 
+  const crawlers = [
+    '*',
+    'Googlebot',
+    'Google-Extended',
+    'GPTBot',
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    'ClaudeBot',
+    'PerplexityBot',
+    'Applebot',
+    'Bingbot',
+  ];
+
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: disallowedPaths,
-      },
-      {
-        userAgent: 'Google-Extended',
-        allow: '/',
-        disallow: disallowedPaths,
-      },
-      {
-        userAgent: 'GPTBot',
-        allow: '/',
-        disallow: disallowedPaths,
-      },
-      {
-        userAgent: 'OAI-SearchBot',
-        allow: '/',
-        disallow: disallowedPaths,
-      },
-      {
-        userAgent: 'ClaudeBot',
-        allow: '/',
-        disallow: disallowedPaths,
-      },
-      {
-        userAgent: 'PerplexityBot',
-        allow: '/',
-        disallow: disallowedPaths,
-      },
-    ],
-    sitemap: `${siteConfig.url}/sitemap.xml`,
-    host: siteConfig.url,
+    rules: crawlers.map((userAgent) => ({
+      userAgent,
+      allow: '/',
+      disallow: disallowedPaths,
+    })),
+    sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

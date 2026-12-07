@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send, Sparkles } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { siteConfig } from '@/lib/site';
-import { breadcrumbSchema } from '@/lib/schema';
+import { getWhatsAppHref, siteConfig } from '@/lib/site';
+import { breadcrumbSchema, serializeJsonLd } from '@/lib/schema';
 import { Button } from '@/components/ui/button';
 
 export default function ContactPage() {
@@ -13,107 +13,161 @@ export default function ContactPage() {
     name: '',
     phone: '',
     email: '',
-    message: ''
+    message: '',
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const text = `Hello Manha Medical Center, I would like to send a message.\n\n*Name:* ${formData.name}\n*Phone:* ${formData.phone}\n*Email:* ${formData.email}\n*Message:* ${formData.message}`;
-    const whatsappUrl = `https://wa.me/97165791444?text=${encodeURIComponent(text)}`;
-    window.open(whatsappUrl, '_blank');
+    const cleanName = formData.name.trim();
+    const cleanPhone = formData.phone.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanMessage = formData.message.trim();
+    if (!cleanName || !cleanPhone || !cleanMessage) return;
+
+    const text = `Hello ${siteConfig.name}, I would like to send a message.\n\n*Name:* ${cleanName}\n*Phone:* ${cleanPhone}\n*Email:* ${cleanEmail || 'Not provided'}\n*Message:* ${cleanMessage}`;
+    const whatsappUrl = getWhatsAppHref(text);
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
-  return (
-    <div className="flex flex-col min-h-screen bg-background overflow-x-hidden">
-      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Contact', url: '/contact' }]} />
-      
-      <section className="relative section-pad bg-radial-gradient">
-        {/* Background decorative grid */}
-        <div className="absolute inset-0 bg-grid-pattern/30 pointer-events-none" />
+  const quickWhatsAppUrl = getWhatsAppHref(
+    `Hello ${siteConfig.name}, I would like to inquire about your services.`
+  );
 
-        <div className="relative z-10 container-wide">
+  return (
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-background">
+      <Breadcrumbs
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Contact', url: '/contact' },
+        ]}
+      />
+
+      <section className="section-pad bg-radial-gradient relative">
+        {/* Background decorative grid */}
+        <div
+          className="bg-grid-pattern/30 pointer-events-none absolute inset-0"
+          aria-hidden="true"
+        />
+
+        <div className="container-wide relative z-10">
           {/* Header */}
-          <div className="mx-auto max-w-3xl text-center mb-16 flex flex-col items-center">
-            
+          <div className="mx-auto mb-8 flex max-w-3xl flex-col items-center text-center sm:mb-16">
             {/* Logo Integration */}
-            <div className="mb-6 relative w-[200px] h-[55px] bg-white/95 backdrop-blur-md px-4 py-2 rounded-2xl shadow-xl flex items-center justify-center">
+            <div className="relative mb-5 flex h-[50px] w-[180px] items-center justify-center rounded-2xl bg-white/95 px-4 py-2 shadow-xl backdrop-blur-md sm:mb-6 sm:h-[55px] sm:w-[200px]">
               <Image
                 src="/Logo.png"
-                alt="Manha Medical Center Logo"
+                alt={`${siteConfig.name} Logo`}
                 fill
                 priority
-                className="object-contain p-1"
+                sizes="(max-width: 640px) 180px, 200px"
+                className="object-contain p-1.5"
               />
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-primary-soft text-primary mb-4">
-              <Sparkles className="h-3.5 w-3.5" /> We Are Here For You
+            <span className="bg-primary-soft mb-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-primary sm:mb-4">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Commercial Muwailah, Sharjah</span>
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground text-balance">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground text-balance sm:text-5xl">
               Get in <span className="text-gradient">touch</span>
             </h1>
-            <p className="mt-4 text-lg sm:text-xl text-muted-foreground text-pretty">
-              At Manha Medical Center, we are here to assist you with any questions, concerns, or appointment requests.
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground text-pretty sm:mt-4 sm:text-xl">
+              At {siteConfig.name} (formerly Wellcare Medical Center) in {siteConfig.address.area},{' '}
+              {siteConfig.address.city}, we are here to assist you with appointments, insurance
+              questions, and clinic inquiries.
             </p>
           </div>
 
-          <div className="grid gap-12 lg:grid-cols-2 items-start max-w-6xl mx-auto">
+          <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-2 lg:gap-12">
             {/* Contact Information Cards */}
-            <div className="space-y-4">
-              {/* Phone 1 */}
-              <a href="tel:+97165791444" className="flex items-center gap-5 rounded-2xl glass p-5 card-hover border border-border/80 group">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary shrink-0 transition-transform group-hover:scale-110">
-                  <Phone className="h-6 w-6" />
+            <div className="min-w-0 space-y-3 sm:space-y-4">
+              {/* Phone */}
+              <a
+                href={`tel:${siteConfig.phone}`}
+                className="card-hover glass group flex min-h-[72px] items-center gap-3.5 rounded-2xl border border-border/80 p-4 transition-transform active:scale-[0.99] sm:gap-5 sm:p-5"
+              >
+                <div className="bg-primary-soft flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-primary transition-transform group-hover:scale-105 sm:h-14 sm:w-14 sm:rounded-2xl">
+                  <Phone className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                 </div>
-                <div>
-                  <div className="font-display font-semibold text-foreground text-lg">Main Line</div>
-                  <div className="text-sm text-muted-foreground mt-0.5">+971 6 5791444</div>
+                <div className="min-w-0">
+                  <div className="font-display text-base font-semibold text-foreground sm:text-lg">
+                    Main Line
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+                    {siteConfig.phoneDisplay}
+                  </div>
                 </div>
               </a>
 
-              {/* Phone 2 / WhatsApp */}
-              <a href="https://wa.me/97165791444?text=I%20would%20like%20to%20inquire%20about%20your%20services" target="_blank" rel="noopener noreferrer" className="flex items-center gap-5 rounded-2xl glass p-5 card-hover border border-border/80 group">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#25D366]/10 text-[#25D366] shrink-0 transition-transform group-hover:scale-110">
-                  <MessageCircle className="h-6 w-6" />
+              {/* WhatsApp */}
+              <a
+                href={quickWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="card-hover glass group flex min-h-[72px] items-center gap-3.5 rounded-2xl border border-border/80 p-4 transition-transform active:scale-[0.99] sm:gap-5 sm:p-5"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#25D366]/10 text-[#25D366] transition-transform group-hover:scale-105 sm:h-14 sm:w-14 sm:rounded-2xl">
+                  <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                 </div>
-                <div>
-                  <div className="font-display font-semibold text-foreground text-lg">Mobile & WhatsApp</div>
-                  <div className="text-sm text-muted-foreground mt-0.5">+971 6 579 1444</div>
+                <div className="min-w-0">
+                  <div className="font-display text-base font-semibold text-foreground sm:text-lg">
+                    Mobile &amp; WhatsApp
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+                    {siteConfig.whatsappDisplay}
+                  </div>
                 </div>
               </a>
 
               {/* Email */}
-              <a href="mailto:info@manhamc.ae" className="flex items-center gap-5 rounded-2xl glass p-5 card-hover border border-border/80 group">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary shrink-0 transition-transform group-hover:scale-110">
-                  <Mail className="h-6 w-6" />
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="card-hover glass group flex min-h-[72px] items-center gap-3.5 rounded-2xl border border-border/80 p-4 transition-transform active:scale-[0.99] sm:gap-5 sm:p-5"
+              >
+                <div className="bg-primary-soft flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-primary transition-transform group-hover:scale-105 sm:h-14 sm:w-14 sm:rounded-2xl">
+                  <Mail className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                 </div>
-                <div>
-                  <div className="font-display font-semibold text-foreground text-lg">Email</div>
-                  <div className="text-sm text-muted-foreground mt-0.5">info@manhamc.ae</div>
+                <div className="min-w-0">
+                  <div className="font-display text-base font-semibold text-foreground sm:text-lg">
+                    Email
+                  </div>
+                  <div className="mt-0.5 break-all text-xs text-muted-foreground sm:text-sm">
+                    {siteConfig.email}
+                  </div>
                 </div>
               </a>
 
               {/* Visit Us */}
-              <div className="flex items-center gap-5 rounded-2xl glass p-5 border border-border/80">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary shrink-0">
-                  <MapPin className="h-6 w-6" />
+              <div className="glass flex items-start gap-3.5 rounded-2xl border border-border/80 p-4 sm:items-center sm:gap-5 sm:p-5">
+                <div className="bg-primary-soft flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-primary sm:h-14 sm:w-14 sm:rounded-2xl">
+                  <MapPin className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                 </div>
-                <div>
-                  <div className="font-display font-semibold text-foreground text-lg">Visit us</div>
-                  <div className="text-sm text-muted-foreground mt-0.5">Commercial Muwailah, Building #6, Ground Floor, Near Med7 Pharmacy, Opposite to Nesto Hypermarket, Sharjah, UAE</div>
+                <div className="min-w-0">
+                  <div className="font-display text-base font-semibold text-foreground sm:text-lg">
+                    Visit us
+                  </div>
+                  <div className="mt-0.5 text-xs leading-relaxed text-muted-foreground text-pretty sm:text-sm">
+                    {siteConfig.address.street}, {siteConfig.address.city},{' '}
+                    {siteConfig.address.country}
+                  </div>
                 </div>
               </div>
 
               {/* Working Hours */}
-              <div className="flex items-start gap-5 rounded-2xl glass p-5 border border-border/80">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary shrink-0 mt-0.5">
-                  <Clock className="h-6 w-6" />
+              <div className="glass flex items-start gap-3.5 rounded-2xl border border-border/80 p-4 sm:gap-5 sm:p-5">
+                <div className="bg-primary-soft mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-primary sm:h-14 sm:w-14 sm:rounded-2xl">
+                  <Clock className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                 </div>
-                <div>
-                  <div className="font-display font-semibold text-foreground text-lg mb-1">Working hours</div>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1.5 font-display text-base font-semibold text-foreground sm:text-lg">
+                    Working hours
+                  </div>
                   <div className="space-y-1">
                     {siteConfig.hours.map((h) => (
-                      <div key={h.day} className="text-sm text-muted-foreground flex justify-between gap-4">
+                      <div
+                        key={h.day}
+                        className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground sm:text-sm"
+                      >
                         <span className="font-medium text-foreground/80">{h.day}:</span>
                         <span>{h.time}</span>
                       </div>
@@ -124,73 +178,123 @@ export default function ContactPage() {
             </div>
 
             {/* Contact Form */}
-            <form onSubmit={handleSubmit} className="glass p-8 sm:p-10 rounded-3xl border border-border/80 shadow-2xl space-y-5">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-foreground mb-2">Send us a message</h2>
-              <p className="text-sm text-muted-foreground mb-6">Fill out the form below and our care coordinators will get back to you promptly.</p>
-              
+            <form
+              onSubmit={handleSubmit}
+              className="glass min-w-0 space-y-4 rounded-2xl border border-border/80 p-5 shadow-xl sm:space-y-5 sm:rounded-3xl sm:p-10 sm:shadow-2xl"
+            >
               <div>
-                <label htmlFor="name" className="mb-2 block text-sm font-semibold text-foreground">Name</label>
-                <input 
-                  id="name" 
-                  name="name" 
-                  type="text" 
-                  required 
+                <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  Send us a message
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  Fill out the form below and our care coordinators will get back to you promptly via
+                  WhatsApp.
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="name"
+                  className="mb-1.5 block text-xs font-semibold text-foreground sm:mb-2 sm:text-sm"
+                >
+                  Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm outline-none focus-ring transition-all" 
-                  placeholder="Your name" 
-                />
-              </div>
-              <div>
-                <label htmlFor="phone2" className="mb-2 block text-sm font-semibold text-foreground">Phone</label>
-                <input 
-                  id="phone2" 
-                  name="phone" 
-                  type="tel" 
-                  required 
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm outline-none focus-ring transition-all" 
-                  placeholder="+971 50 123 4567" 
-                />
-              </div>
-              <div>
-                <label htmlFor="email2" className="mb-2 block text-sm font-semibold text-foreground">Email</label>
-                <input 
-                  id="email2" 
-                  name="email" 
-                  type="email" 
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm outline-none focus-ring transition-all" 
-                  placeholder="you@example.com" 
-                />
-              </div>
-              <div>
-                <label htmlFor="message" className="mb-2 block text-sm font-semibold text-foreground">Message</label>
-                <textarea 
-                  id="message" 
-                  name="message" 
-                  rows={4} 
-                  required 
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm outline-none focus-ring transition-all resize-none" 
-                  placeholder="How can we help?" 
+                  className="focus-ring min-h-[48px] w-full rounded-xl border border-input bg-background/85 px-4 py-3 text-base text-foreground outline-none transition-all placeholder:text-muted-foreground/60 sm:text-sm"
+                  placeholder="Your name"
                 />
               </div>
 
-              <Button type="submit" size="lg" className="w-full rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
-                <Send className="h-4 w-4" /> Send Message
+              <div>
+                <label
+                  htmlFor="phone2"
+                  className="mb-1.5 block text-xs font-semibold text-foreground sm:mb-2 sm:text-sm"
+                >
+                  Phone
+                </label>
+                <input
+                  id="phone2"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  required
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="focus-ring min-h-[48px] w-full rounded-xl border border-input bg-background/85 px-4 py-3 text-base text-foreground outline-none transition-all placeholder:text-muted-foreground/60 sm:text-sm"
+                  placeholder="+971 50 123 4567"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="email2"
+                  className="mb-1.5 block text-xs font-semibold text-foreground sm:mb-2 sm:text-sm"
+                >
+                  Email
+                </label>
+                <input
+                  id="email2"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="focus-ring min-h-[48px] w-full rounded-xl border border-input bg-background/85 px-4 py-3 text-base text-foreground outline-none transition-all placeholder:text-muted-foreground/60 sm:text-sm"
+                  placeholder="you@example.com"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="message"
+                  className="mb-1.5 block text-xs font-semibold text-foreground sm:mb-2 sm:text-sm"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={4}
+                  required
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  className="focus-ring w-full resize-none rounded-xl border border-input bg-background/85 px-4 py-3 text-base text-foreground outline-none transition-all placeholder:text-muted-foreground/60 sm:text-sm"
+                  placeholder="How can we help?"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                size="lg"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl shadow-lg shadow-primary/20 active:scale-[0.99]"
+              >
+                <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Send Message</span>
               </Button>
             </form>
           </div>
         </div>
       </section>
 
-      <script 
-        type="application/ld+json" 
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema([{ name: 'Home', url: '/' }, { name: 'Contact', url: '/contact' }])) }} 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbSchema([
+              { name: 'Home', url: '/' },
+              { name: 'Contact', url: '/contact' },
+            ])
+          ),
+        }}
       />
     </div>
   );

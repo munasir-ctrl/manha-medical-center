@@ -87,6 +87,20 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
+    if (!mobileOpen && !searchOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setSearchOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen, searchOpen]);
+
+  useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
     return () => {
       document.body.style.overflow = '';
@@ -95,7 +109,7 @@ export function Header() {
 
   return (
     <Fragment>
-      {/* Top Bar */}
+      {/* Top Bar (Desktop) */}
       <div className="hidden border-b border-[#3bc3f3]/20 bg-gradient-to-r from-[#21438f] via-[#1a3573] to-[#12234c] text-white lg:block">
         <div className="container-wide flex items-center justify-between py-2 text-xs tracking-wide">
           <div className="flex items-center gap-6">
@@ -142,24 +156,24 @@ export function Header() {
       {/* Main Header */}
       <header
         className={cn(
-          'sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur-md transition-shadow duration-200',
+          'pt-safe sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur-md transition-shadow duration-200',
           scrolled && 'shadow-md shadow-black/[0.04]'
         )}
       >
         <div className="container-wide">
-          <div className="flex h-16 items-center justify-between gap-4 lg:h-20">
+          <div className="flex h-16 items-center justify-between gap-2 sm:gap-4 lg:h-20">
             {/* Prominent Brand Logo */}
             <Link
               href="/"
-              className="focus-ring flex items-center rounded-lg py-1"
+              className="focus-ring flex min-w-0 items-center rounded-lg py-1"
               aria-label={`${siteConfig.name} home`}
             >
-              <div className="relative h-12 w-48 shrink-0 sm:h-14 sm:w-60">
+              <div className="relative h-10 w-36 shrink-0 sm:h-12 sm:w-48 lg:h-14 lg:w-60">
                 <Image
                   src="/Logo.png"
                   alt="Manha Medical Center Logo"
                   fill
-                  sizes="(max-width: 640px) 192px, 240px"
+                  sizes="(max-width: 640px) 144px, (max-width: 1024px) 192px, 240px"
                   className="object-contain object-left"
                   priority
                 />
@@ -255,13 +269,14 @@ export function Header() {
             </nav>
 
             {/* Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full"
+                className="h-10 w-10 rounded-full"
                 onClick={() => setSearchOpen((v) => !v)}
                 aria-label="Search"
+                aria-expanded={searchOpen}
               >
                 <Search className="h-5 w-5" />
               </Button>
@@ -290,9 +305,10 @@ export function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="lg:hidden"
+                className="h-10 w-10 lg:hidden"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open menu"
+                aria-expanded={mobileOpen}
               >
                 <Menu className="h-6 w-6" />
               </Button>
@@ -310,19 +326,29 @@ export function Header() {
               transition={{ duration: 0.18, ease: 'easeOut' }}
               className="overflow-hidden border-t border-border bg-background"
             >
-              <div className="container-wide py-4">
+              <div className="container-wide py-3 sm:py-4">
                 <form action="/doctors" method="get" className="flex items-center gap-2">
-                  <Search className="h-5 w-5 text-muted-foreground" />
+                  <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
                   <input
-                    type="text"
+                    type="search"
                     name="q"
                     placeholder={t('searchPlaceholder') || 'Search doctors, specialties, or treatments...'}
-                    className="flex-1 bg-transparent text-lg outline-none placeholder:text-muted-foreground"
+                    className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
                     autoFocus
                     aria-label="Search"
                   />
-                  <Button type="submit" size="sm" className="bg-[#21438f] text-white hover:bg-[#1a3573]">
+                  <Button type="submit" size="sm" className="shrink-0 bg-[#21438f] text-white hover:bg-[#1a3573]">
                     Search
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 shrink-0 sm:hidden"
+                    onClick={() => setSearchOpen(false)}
+                    aria-label="Close search"
+                  >
+                    <X className="h-4 w-4" />
                   </Button>
                 </form>
               </div>
@@ -340,130 +366,177 @@ export function Header() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             className="fixed inset-0 z-[60] lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile menu"
           >
-            <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
+            <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute right-0 top-0 h-full w-[85%] max-w-sm overflow-y-auto bg-background p-6 shadow-2xl will-change-transform"
+              className="pb-safe pt-safe absolute right-0 top-0 flex h-[100dvh] w-[88vw] max-w-sm flex-col justify-between overflow-y-auto bg-background p-5 shadow-2xl will-change-transform"
             >
-              <div className="flex items-center justify-between">
-                <Link href="/" className="flex items-center">
-                  <div className="relative h-11 w-44 shrink-0">
-                    <Image
-                      src="/Logo.png"
-                      alt="Manha Medical Center Logo"
-                      fill
-                      sizes="176px"
-                      className="object-contain object-left"
-                    />
-                  </div>
-                </Link>
-                <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Close menu">
-                  <X className="h-6 w-6" />
-                </Button>
-              </div>
+              <div>
+                <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-4">
+                  <Link href="/" className="flex items-center">
+                    <div className="relative h-10 w-40 shrink-0">
+                      <Image
+                        src="/Logo.png"
+                        alt="Manha Medical Center Logo"
+                        fill
+                        sizes="160px"
+                        className="object-contain object-left"
+                      />
+                    </div>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-10 w-10 rounded-full"
+                    onClick={() => setMobileOpen(false)}
+                    aria-label="Close menu"
+                  >
+                    <X className="h-6 w-6" />
+                  </Button>
+                </div>
 
-              <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile navigation">
-                {navLinks.map((link) => {
-                  const navKey = getTranslationKey(link.title);
-                  return (
-                    <div key={link.title}>
-                      {link.items.length > 0 ? (
-                        <Fragment>
-                          <button
-                            type="button"
-                            onClick={() => setMegaOpen(megaOpen === link.title ? null : link.title)}
-                            className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-base font-medium hover:bg-muted"
+                {/* Mobile Language Toggle */}
+                <div className="mt-4 flex items-center justify-between rounded-xl bg-muted/70 p-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleLanguage('en')}
+                    className={cn(
+                      'min-h-[38px] flex-1 rounded-lg text-xs font-semibold transition-colors',
+                      lang === 'en'
+                        ? 'bg-background text-[#21438f] shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    English
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleLanguage('ar')}
+                    className={cn(
+                      'min-h-[38px] flex-1 rounded-lg text-xs font-semibold transition-colors',
+                      lang === 'ar'
+                        ? 'bg-background text-[#21438f] shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    العربية
+                  </button>
+                </div>
+
+                <nav className="mt-4 flex flex-col gap-1" aria-label="Mobile navigation">
+                  {navLinks.map((link) => {
+                    const navKey = getTranslationKey(link.title);
+                    const isExpanded = megaOpen === link.title;
+
+                    return (
+                      <div key={link.title}>
+                        {link.items.length > 0 ? (
+                          <Fragment>
+                            <button
+                              type="button"
+                              onClick={() => setMegaOpen(isExpanded ? null : link.title)}
+                              aria-expanded={isExpanded}
+                              className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-base font-medium active:bg-muted hover:bg-muted"
+                            >
+                              <span>{t(navKey) || link.title}</span>
+                              <ChevronDown
+                                className={cn(
+                                  'h-4 w-4 shrink-0 transition-transform duration-150',
+                                  isExpanded && 'rotate-180'
+                                )}
+                              />
+                            </button>
+                            <AnimatePresence>
+                              {isExpanded && (
+                                <motion.div
+                                  initial={{ height: 0, opacity: 0 }}
+                                  animate={{ height: 'auto', opacity: 1 }}
+                                  exit={{ height: 0, opacity: 0 }}
+                                  transition={{ duration: 0.18 }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="my-1 ml-3 flex flex-col gap-0.5 border-l-2 border-[#21438f]/20 pl-3">
+                                    {link.items.map((item) => {
+                                      const itemKey = getTranslationKey(item.title);
+                                      const mobileTitle = link.title.toLowerCase().includes('doctor')
+                                        ? `Dr. ${formatDoctorName(item.title)}`
+                                        : t(itemKey) || item.title;
+
+                                      return (
+                                        <Link
+                                          key={item.href}
+                                          href={item.href}
+                                          className="flex min-h-[42px] items-center rounded-lg px-3 py-2 text-sm text-muted-foreground active:bg-muted hover:text-[#21438f]"
+                                        >
+                                          {mobileTitle}
+                                        </Link>
+                                      );
+                                    })}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </Fragment>
+                        ) : (
+                          <Link
+                            href={link.href}
+                            className={cn(
+                              'flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-base font-medium active:bg-muted hover:bg-muted',
+                              pathname === link.href && 'bg-[#21438f]/10 font-semibold text-[#21438f]'
+                            )}
                           >
                             {t(navKey) || link.title}
-                            <ChevronDown
-                              className={cn(
-                                'h-4 w-4 transition-transform duration-150',
-                                megaOpen === link.title && 'rotate-180'
-                              )}
-                            />
-                          </button>
-                          <AnimatePresence>
-                            {megaOpen === link.title && (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.18 }}
-                                className="overflow-hidden"
-                              >
-                                <div className="ml-3 flex flex-col border-l border-border pl-3">
-                                  {link.items.map((item) => {
-                                    const itemKey = getTranslationKey(item.title);
-                                    const mobileTitle = link.title.toLowerCase().includes('doctor')
-                                      ? `Dr. ${formatDoctorName(item.title)}`
-                                      : t(itemKey) || item.title;
+                          </Link>
+                        )}
+                      </div>
+                    );
+                  })}
+                </nav>
+              </div>
 
-                                    return (
-                                      <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-[#21438f]"
-                                      >
-                                        {mobileTitle}
-                                      </Link>
-                                    );
-                                  })}
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </Fragment>
-                      ) : (
-                        <Link
-                          href={link.href}
-                          className="block rounded-lg px-3 py-3 text-base font-medium hover:bg-muted"
-                        >
-                          {t(navKey) || link.title}
-                        </Link>
-                      )}
-                    </div>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-6 flex flex-col gap-3">
-                <Button asChild size="lg" className="w-full bg-[#21438f] text-white hover:bg-[#1a3573]">
+              <div className="mt-6 flex flex-col gap-2.5 border-t border-border/60 pt-4">
+                <Button asChild size="lg" className="min-h-[48px] w-full bg-[#21438f] text-white hover:bg-[#1a3573]">
                   <Link href="/book" className="flex items-center justify-center gap-2">
                     <Calendar className="h-5 w-5 text-[#3bc3f3]" />
                     {t('bookAppointment') || 'Book Appointment'}
                   </Link>
                 </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="lg"
-                  className="w-full border-[#21438f]/30 text-[#21438f] hover:bg-[#21438f]/10"
-                >
-                  <a href={`tel:${siteConfig.phone}`} className="flex items-center justify-center gap-2">
-                    <Phone className="h-5 w-5 text-[#3bc3f3]" />
-                    {t('call') || 'Call'} Now
-                  </a>
-                </Button>
-                <Button
-                  asChild
-                  variant="secondary"
-                  size="lg"
-                  className="w-full bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
-                >
-                  <a
-                    href={`https://wa.me/${siteConfig.whatsapp}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2"
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="min-h-[48px] w-full border-[#21438f]/30 text-[#21438f] hover:bg-[#21438f]/10"
                   >
-                    <MessageCircle className="h-5 w-5" />
-                    WhatsApp
-                  </a>
-                </Button>
+                    <a href={`tel:${siteConfig.phone}`} className="flex items-center justify-center gap-2">
+                      <Phone className="h-4 w-4 text-[#3bc3f3]" />
+                      {t('call') || 'Call'}
+                    </a>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="secondary"
+                    size="lg"
+                    className="min-h-[48px] w-full bg-[#25D366]/10 text-[#1b9e4b] dark:text-[#25D366] hover:bg-[#25D366]/20"
+                  >
+                    <a
+                      href={`https://wa.me/${siteConfig.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      WhatsApp
+                    </a>
+                  </Button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

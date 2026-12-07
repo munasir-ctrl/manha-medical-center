@@ -28,34 +28,34 @@ export function Footer() {
   const whatsappUrl = `https://wa.me/${siteConfig.whatsapp}?text=${whatsappMessage}`;
 
   return (
-    <footer className="lazy-section mt-20 border-t border-border bg-muted/30">
+    <footer className="lazy-section mt-12 sm:mt-20 border-t border-border bg-muted/30 pb-24 md:pb-0">
       {/* CTA banner */}
       <div className="border-b border-border">
-        <div className="container-wide flex flex-col items-center justify-between gap-6 py-12 md:flex-row">
+        <div className="container-wide flex flex-col items-center justify-between gap-5 py-9 text-center sm:py-12 md:flex-row md:text-left">
           <div>
-            <h2 className="font-display text-2xl font-semibold md:text-3xl">
+            <h2 className="font-display text-2xl font-semibold md:text-3xl text-balance">
               Ready to take charge of your health?
             </h2>
-            <p className="mt-2 text-muted-foreground">
+            <p className="mt-1.5 text-sm sm:text-base text-muted-foreground">
               Book your appointment with Manha Medical Center today.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg">
+          <div className="grid w-full max-w-sm grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:max-w-none sm:gap-3">
+            <Button asChild size="lg" className="min-h-[46px] w-full sm:w-auto">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2"
+                className="flex items-center justify-center gap-2"
               >
-                <Calendar className="h-5 w-5" />
-                Book Appointment
+                <Calendar className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                <span>Book Now</span>
               </a>
             </Button>
-            <Button asChild variant="outline" size="lg">
-              <a href={`tel:${siteConfig.phone}`} className="flex items-center gap-2">
-                <Phone className="h-5 w-5" />
-                Call Now
+            <Button asChild variant="outline" size="lg" className="min-h-[46px] w-full sm:w-auto">
+              <a href={`tel:${siteConfig.phone}`} className="flex items-center justify-center gap-2">
+                <Phone className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                <span>Call Now</span>
               </a>
             </Button>
           </div>
@@ -63,41 +63,45 @@ export function Footer() {
       </div>
 
       {/* Main footer grid */}
-      <div className="container-wide grid grid-cols-2 gap-8 py-16 md:grid-cols-3 lg:grid-cols-6">
+      <div className="container-wide grid grid-cols-2 gap-x-6 gap-y-9 py-11 sm:py-16 md:grid-cols-3 lg:grid-cols-6">
         {/* Brand column */}
         <div className="col-span-2 lg:col-span-2">
-          <Link href="/" className="relative flex h-[45px] w-[160px] items-center" aria-label={`${siteConfig.name} home`}>
+          <Link href="/" className="relative flex h-[42px] w-[155px] items-center" aria-label={`${siteConfig.name} home`}>
             <Image
               src="/Logo.png"
               alt="Manha Medical Center Logo"
               fill
-              sizes="160px"
+              sizes="155px"
               className="object-contain object-left"
             />
           </Link>
-          <p className="mt-4 max-w-xs text-sm text-muted-foreground">
+          <p className="mt-3.5 max-w-xs text-sm text-muted-foreground leading-relaxed">
             {siteConfig.tagline} A multidisciplinary medical center serving families in Sharjah and across the UAE.
           </p>
-          <div className="mt-6 space-y-2 text-sm">
+          <div className="mt-5 space-y-2.5 text-sm">
             <a
               href={`tel:${siteConfig.phone}`}
-              className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
+              className="flex min-h-[36px] items-center gap-2.5 text-muted-foreground transition-colors hover:text-primary"
             >
-              <Phone className="h-4 w-4 text-primary" /> {siteConfig.phoneDisplay}
+              <Phone className="h-4 w-4 shrink-0 text-primary" />
+              <span>{siteConfig.phoneDisplay}</span>
             </a>
             <a
               href={`mailto:${siteConfig.email}`}
-              className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
+              className="flex min-h-[36px] items-center gap-2.5 break-all text-muted-foreground transition-colors hover:text-primary"
             >
-              <Mail className="h-4 w-4 text-primary" /> {siteConfig.email}
+              <Mail className="h-4 w-4 shrink-0 text-primary" />
+              <span>{siteConfig.email}</span>
             </a>
-            <p className="flex items-start gap-2 text-muted-foreground">
+            <p className="flex items-start gap-2.5 text-muted-foreground">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              {siteConfig.address.street}, {siteConfig.address.city}, {siteConfig.address.country}
+              <span>
+                {siteConfig.address.street}, {siteConfig.address.city}, {siteConfig.address.country}
+              </span>
             </p>
-            <div className="flex items-start gap-2 text-muted-foreground">
+            <div className="flex items-start gap-2.5 text-muted-foreground">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <div>
+              <div className="space-y-0.5">
                 {siteConfig.hours.map((h) => (
                   <div key={h.day}>
                     <span className="font-medium text-foreground">{h.day}:</span> {h.time}
@@ -121,7 +125,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={s.label}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors active:scale-95 hover:bg-primary hover:text-primary-foreground"
               >
                 <s.icon className="h-4 w-4" />
               </a>
@@ -132,7 +136,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Doctify"
-              className="flex h-9 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-muted px-3.5 text-xs font-medium text-muted-foreground transition-colors active:scale-95 hover:bg-primary hover:text-primary-foreground"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z" />
@@ -144,13 +148,15 @@ export function Footer() {
 
         {/* Departments */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">Departments</h3>
-          <ul className="mt-4 space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground sm:text-sm">
+            Departments
+          </h3>
+          <ul className="mt-3.5 space-y-1.5 sm:mt-4 sm:space-y-2">
             {departments.slice(0, 6).map((d) => (
               <li key={d.slug}>
                 <Link
                   href={`/departments/${d.slug}`}
-                  className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                  className="inline-flex min-h-[32px] items-center text-sm text-muted-foreground transition-colors hover:text-primary"
                 >
                   {d.shortName}
                 </Link>
@@ -161,13 +167,15 @@ export function Footer() {
 
         {/* Doctors */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">Doctors</h3>
-          <ul className="mt-4 space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground sm:text-sm">
+            Doctors
+          </h3>
+          <ul className="mt-3.5 space-y-1.5 sm:mt-4 sm:space-y-2">
             {doctors.slice(0, 6).map((doc) => (
               <li key={doc.slug}>
                 <Link
                   href={`/doctors/${doc.slug}`}
-                  className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                  className="inline-flex min-h-[32px] items-center text-sm text-muted-foreground transition-colors hover:text-primary"
                 >
                   {doc.name}
                 </Link>
@@ -178,20 +186,25 @@ export function Footer() {
 
         {/* Packages */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">Packages</h3>
-          <ul className="mt-4 space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground sm:text-sm">
+            Packages
+          </h3>
+          <ul className="mt-3.5 space-y-1.5 sm:mt-4 sm:space-y-2">
             {healthPackages.slice(0, 4).map((p) => (
               <li key={p.slug}>
                 <Link
                   href="/health-packages"
-                  className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                  className="inline-flex min-h-[32px] items-center text-sm text-muted-foreground transition-colors hover:text-primary"
                 >
                   {p.name}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/health-packages" className="text-sm font-medium text-primary hover:underline">
+              <Link
+                href="/health-packages"
+                className="inline-flex min-h-[32px] items-center text-sm font-medium text-primary hover:underline"
+              >
                 View All Packages →
               </Link>
             </li>
@@ -200,8 +213,10 @@ export function Footer() {
 
         {/* Resources */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">Resources</h3>
-          <ul className="mt-4 space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground sm:text-sm">
+            Resources
+          </h3>
+          <ul className="mt-3.5 space-y-1.5 sm:mt-4 sm:space-y-2">
             {[
               { title: 'Health Blog', href: '/blog' },
               { title: 'Insurance', href: '/insurance' },
@@ -215,7 +230,7 @@ export function Footer() {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                  className="inline-flex min-h-[32px] items-center text-sm text-muted-foreground transition-colors hover:text-primary"
                 >
                   {l.title}
                 </Link>
@@ -227,29 +242,31 @@ export function Footer() {
 
       {/* Newsletter */}
       <div className="border-t border-border">
-        <div className="container-wide flex flex-col items-center justify-between gap-4 py-8 md:flex-row">
+        <div className="container-wide flex flex-col items-center justify-between gap-4 py-7 text-center sm:py-8 md:flex-row md:text-left">
           <div>
             <h3 className="font-semibold">Stay informed about your health</h3>
-            <p className="text-sm text-muted-foreground">Get health tips and updates from our specialists.</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Get health tips and updates from our specialists.
+            </p>
           </div>
           <form className="flex w-full max-w-md gap-2">
             <input
               type="email"
               placeholder="Enter your email"
               aria-label="Email address"
-              className="focus-ring flex-1 rounded-lg border border-input bg-background px-4 py-2.5 text-sm outline-none"
+              className="focus-ring min-h-[44px] min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 py-2 text-base sm:text-sm outline-none"
             />
-            <Button type="submit" className="shrink-0">
+            <Button type="submit" className="min-h-[44px] shrink-0 gap-1.5 px-4">
               <Send className="h-4 w-4" />
-              Subscribe
+              <span>Subscribe</span>
             </Button>
           </form>
         </div>
       </div>
 
       {/* Copyright */}
-      <div className="border-t border-border/60 py-6">
-        <div className="container-wide flex flex-col items-center justify-between gap-2 text-xs text-muted-foreground sm:flex-row">
+      <div className="border-t border-border/60 py-5 sm:py-6">
+        <div className="container-wide flex flex-col items-center justify-between gap-1.5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
           <p>
             © {year} {siteConfig.name}. All rights reserved.
           </p>

@@ -1,7 +1,26 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Stethoscope } from 'lucide-react';
-import * as Icons from 'lucide-react';
+import {
+  ArrowRight,
+  Sparkles,
+  Stethoscope,
+  Smile,
+  SmilePlus,
+  Baby,
+  HeartPulse,
+  Activity,
+  ShieldCheck,
+  UserCheck,
+  TestTube2,
+  Award,
+  Eye,
+  Bone,
+  Brain,
+  Pill,
+  Syringe,
+  Microscope,
+  type LucideIcon,
+} from 'lucide-react';
 import { departments } from '@/lib/departments';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CtaBanner } from '@/components/cta-banner';
@@ -14,57 +33,85 @@ export const metadata: Metadata = {
   alternates: { canonical: '/departments' },
 };
 
+const ICON_MAP: Record<string, LucideIcon> = {
+  Stethoscope,
+  Smile,
+  SmilePlus,
+  Baby,
+  HeartPulse,
+  Sparkles,
+  Activity,
+  ShieldCheck,
+  UserCheck,
+  TestTube2,
+  Award,
+  Eye,
+  Bone,
+  Brain,
+  Pill,
+  Syringe,
+  Microscope,
+};
+
 export default function DepartmentsPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-background overflow-x-hidden">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-background">
       <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Departments', url: '/departments' }]} />
-      
-      <section className="relative section-pad bg-radial-gradient">
-        {/* Background decorative grid */}
-        <div className="absolute inset-0 bg-grid-pattern/25 pointer-events-none" />
 
-        <div className="relative z-10 container-wide">
+      <section className="section-pad bg-radial-gradient relative">
+        {/* Background decorative grid */}
+        <div className="bg-grid-pattern/25 pointer-events-none absolute inset-0" aria-hidden="true" />
+
+        <div className="container-wide relative z-10">
           {/* Header */}
-          <div className="mx-auto max-w-3xl text-center mb-16 sm:mb-20">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-primary-soft text-primary mb-4 shadow-sm">
+          <div className="mx-auto mb-9 max-w-3xl text-center sm:mb-16">
+            <span className="bg-primary-soft text-primary mb-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm sm:mb-4">
               <Sparkles className="h-3.5 w-3.5" /> Our Specialties
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground text-balance leading-[1.15]">
+            <h1 className="font-display text-3xl font-extrabold leading-[1.15] tracking-tight text-foreground text-balance sm:text-5xl lg:text-6xl">
               Comprehensive care across <span className="text-gradient">every specialty</span>
             </h1>
-            <p className="mt-5 text-lg sm:text-xl text-muted-foreground text-pretty leading-relaxed">
-              Each department is staffed by board-certified specialists and equipped with advanced technology to deliver world-class care.
+            <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground text-pretty sm:mt-5 sm:text-lg lg:text-xl">
+              Each department is staffed by board-certified specialists and equipped with advanced
+              technology to deliver world-class care.
             </p>
           </div>
 
           {/* Departments Grid */}
-          <div className="grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
             {departments.map((dept) => {
-              const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[dept.icon] || Stethoscope;
+              const Icon = ICON_MAP[dept.icon] || Stethoscope;
               return (
-                <Link key={dept.slug} href={`/departments/${dept.slug}`} className="group block h-full">
-                  <div className="card-hover relative h-full overflow-hidden rounded-3xl glass p-8 sm:p-10 border border-border/80 flex flex-col justify-between shadow-xl">
-                    <div className="absolute right-0 top-0 h-40 w-40 -translate-y-14 translate-x-14 rounded-full bg-primary/10 transition-transform duration-700 group-hover:scale-150 pointer-events-none blur-xl" />
-                    
+                <Link
+                  key={dept.slug}
+                  href={`/departments/${dept.slug}`}
+                  className="focus-ring group block h-full rounded-2xl sm:rounded-3xl"
+                >
+                  <article className="card-hover glass relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/80 p-5 shadow-md transition-all duration-300 sm:rounded-3xl sm:p-8 sm:shadow-xl lg:p-10">
+                    <div
+                      className="pointer-events-none absolute right-0 top-0 hidden h-40 w-40 -translate-y-14 translate-x-14 rounded-full bg-primary/10 blur-xl transition-transform duration-700 group-hover:scale-150 sm:block"
+                      aria-hidden="true"
+                    />
+
                     <div className="relative z-10">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-soft text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground shadow-sm mb-6">
-                        <Icon className="h-8 w-8" />
+                      <div className="bg-primary-soft text-primary mb-4 flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground sm:mb-6 sm:h-16 sm:w-16 sm:rounded-2xl">
+                        <Icon className="h-6 w-6 sm:h-8 sm:w-8" />
                       </div>
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground group-hover:text-primary transition-colors mb-3">
+                      <h2 className="font-display mb-2 text-lg font-bold text-foreground transition-colors group-hover:text-primary sm:mb-3 sm:text-2xl">
                         {dept.name}
                       </h2>
-                      <p className="text-sm sm:text-base text-muted-foreground line-clamp-3 leading-relaxed mb-6">
+                      <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-muted-foreground sm:mb-6 sm:text-base">
                         {dept.description}
                       </p>
                     </div>
 
-                    <div className="relative z-10 pt-5 border-t border-border/60 flex items-center justify-between text-sm font-semibold text-primary">
+                    <div className="relative z-10 flex min-h-[40px] items-center justify-between border-t border-border/60 pt-3.5 text-sm font-semibold text-primary sm:pt-5">
                       <span>Learn more</span>
-                      <div className="h-8 w-8 rounded-full bg-primary-soft/50 flex items-center justify-center transition-transform group-hover:translate-x-1">
+                      <div className="bg-primary-soft/50 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform group-hover:translate-x-1">
                         <ArrowRight className="h-4 w-4" />
                       </div>
                     </div>
-                  </div>
+                  </article>
                 </Link>
               );
             })}
@@ -77,10 +124,12 @@ export default function DepartmentsPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema([
-            { name: 'Home', url: '/' },
-            { name: 'Departments', url: '/departments' },
-          ])),
+          __html: JSON.stringify(
+            breadcrumbSchema([
+              { name: 'Home', url: '/' },
+              { name: 'Departments', url: '/departments' },
+            ])
+          ),
         }}
       />
     </div>

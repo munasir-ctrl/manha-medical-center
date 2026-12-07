@@ -1,104 +1,243 @@
-import React from "react";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Phone, Calendar, MessageCircle, HelpCircle } from 'lucide-react';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { CtaBanner } from '@/components/cta-banner';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { siteConfig, getPhoneHref, getWhatsAppHref } from '@/lib/site';
+import { breadcrumbSchema, faqSchema, serializeJsonLd } from '@/lib/schema';
+
+export const metadata: Metadata = {
+  title: 'Frequently Asked Questions (FAQs)',
+  description: `Answers to common questions about ${siteConfig.name} (formerly Wellcare Medical Center) in ${siteConfig.address.area}, ${siteConfig.address.city}. Hours, walk-ins, lab tests, appointments, and urgent care.`,
+  alternates: { canonical: '/faqs' },
+  openGraph: {
+    title: `Frequently Asked Questions | ${siteConfig.name}`,
+    description: `Location, hours (${siteConfig.time}), appointments, laboratory tests, and walk-in care at ${siteConfig.name} in ${siteConfig.address.area}, ${siteConfig.address.city}.`,
+    url: '/faqs',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Frequently Asked Questions | ${siteConfig.name}`,
+    description: `Clinic hours, appointments, lab tests, and location details for ${siteConfig.name} in ${siteConfig.address.area}, ${siteConfig.address.city}.`,
+  },
+};
+
+const faqGroups = [
+  {
+    title: 'General Information',
+    items: [
+      {
+        question: `Where is ${siteConfig.name} located?`,
+        answer: `${siteConfig.name} (formerly Wellcare Medical Center) is located at ${siteConfig.address.street}, ${siteConfig.address.city}, ${siteConfig.address.country}.`,
+      },
+      {
+        question: 'What are the clinic’s hours of operation?',
+        answer: `Our clinic is open ${siteConfig.days}: ${siteConfig.time}.`,
+      },
+      {
+        question: 'How can I contact the clinic to make an appointment?',
+        answer: `You can call us directly at ${siteConfig.phoneDisplay}, message us on WhatsApp at ${siteConfig.whatsappDisplay}, or book online through our appointment page.`,
+      },
+      {
+        question: 'Do you accept walk-in patients?',
+        answer:
+          'Yes, walk-in patients are welcome, though booking an appointment in advance is recommended to minimize wait times.',
+      },
+    ],
+  },
+  {
+    title: 'Appointments and Scheduling',
+    items: [
+      {
+        question: 'How do I book an appointment with a specific doctor?',
+        answer:
+          'To book an appointment with a specific doctor, please call our reception, message us on WhatsApp, or use our online booking page to choose your preferred specialist and time slot.',
+      },
+      {
+        question: 'Can I reschedule or cancel my appointment?',
+        answer:
+          'Yes, you can reschedule or cancel your appointment by contacting our clinic reception in advance.',
+      },
+      {
+        question: 'Is there a fee for missed appointments?',
+        answer:
+          'Please contact the clinic directly for details regarding our cancellation and missed appointment policies.',
+      },
+    ],
+  },
+  {
+    title: 'Laboratory and Diagnostic Services',
+    items: [
+      {
+        question: `Does ${siteConfig.name} provide laboratory testing?`,
+        answer:
+          'Yes, we offer a variety of laboratory tests and diagnostic services to support accurate diagnosis and effective treatment.',
+      },
+      {
+        question: 'Do I need an appointment for laboratory tests?',
+        answer:
+          'You can contact our reception to check whether fasting or an advance appointment is required for your specific lab test.',
+      },
+      {
+        question: 'How do I get my test results?',
+        answer:
+          'Test results can be collected from the clinic or shared according to your doctor’s instructions.',
+      },
+    ],
+  },
+  {
+    title: 'Emergency and After-Hours Care',
+    items: [
+      {
+        question: 'Do you offer emergency services?',
+        answer:
+          'Our medical team provides care for minor emergencies and non-life-threatening urgent conditions during clinic hours. For severe or life-threatening emergencies, please go to the nearest hospital emergency department.',
+      },
+      {
+        question: 'What should I do if I need urgent care after hours?',
+        answer: `Outside our operating hours (${siteConfig.days}: ${siteConfig.time}), please visit the nearest hospital emergency department.`,
+      },
+      {
+        question: 'Can I contact the doctor for follow-up questions after my visit?',
+        answer:
+          'Yes, you can call the clinic reception for assistance with post-visit follow-up questions.',
+      },
+    ],
+  },
+];
 
 export default function FAQsPage() {
-  return (
-    <main className="container mx-auto px-4 py-12 max-w-4xl">
-      <h1 className="text-3xl font-bold mb-6">FAQs</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        Wellcare Medical Center &gt; FAQS
-      </p>
+  const breadcrumbItems = [
+    { name: 'Home', url: '/' },
+    { name: 'FAQs', url: '/faqs' },
+  ];
 
-      <div className="space-y-6 text-gray-700 leading-relaxed">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Why People Choose Us?</h2>
-
-        <section className="space-y-4">
-          <h3 className="text-xl font-semibold mb-2 text-gray-800">General Information</h3>
-          
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">Where is Wellcare Medical Center located?</h4>
-            <p>Wellcare Medical Center is located at Commercial Muweilah, Building #6, Ground Floor, Near Med7 Pharmacy, Opposite Nesto Hypermarket, Muweilah – Sharjah, UAE.</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">What are the clinic’s hours of operation?</h4>
-            <p>Everyday: 09:00 AM – 10:30 PM</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">How can I contact the clinic to make an appointment?</h4>
-            <p>You can contact us by calling +971 6 5791444.</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">Do you accept walk-in patients?</h4>
-            <p>Yes, walk-in patients are welcome, though booking an appointment in advance is recommended to minimize wait times.</p>
-          </div>
-        </section>
-
-        <section className="space-y-4 pt-4">
-          <h3 className="text-xl font-semibold mb-2 text-gray-800">Appointments and Scheduling</h3>
-          
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">How do I book an appointment with a specific doctor?</h4>
-            <p>To book an appointment with a specific doctor, please call us directly or visit our website to select the doctor and time that best suits you.</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">Can I reschedule or cancel my appointment?</h4>
-            <p>Yes, you can reschedule or cancel your appointment by contacting the clinic in advance.</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">Is there a fee for missed appointments?</h4>
-            <p>Please contact the clinic directly for details regarding our cancellation and missed appointment policies.</p>
-          </div>
-        </section>
-
-        <section className="space-y-4 pt-4">
-          <h3 className="text-xl font-semibold mb-2 text-gray-800">Laboratory and Diagnostic Services</h3>
-          
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">Does Wellcare Medical Center provide laboratory testing?</h4>
-            <p>Yes, we offer a variety of lab tests and diagnostic services to aid in accurate diagnosis and effective treatment.</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">Do I need an appointment for laboratory tests?</h4>
-            <p>You can contact our reception to check if an appointment is required for your specific lab test.</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">How do I get my test results?</h4>
-            <p>Test results can be collected from the clinic or communicated as per your doctor's instructions.</p>
-          </div>
-        </section>
-
-        <section className="space-y-4 pt-4">
-          <h3 className="text-xl font-semibold mb-2 text-gray-800">Emergency and After-Hours Care</h3>
-          
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">Do you offer emergency services?</h4>
-            <p>Yes, our team is trained to handle minor emergencies, and we provide urgent care for non-life-threatening conditions. For serious emergencies, we recommend going to the nearest hospital.</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">What should I do if I need urgent care after hours?</h4>
-            <p>For urgent care needs outside our operating hours, please visit the nearest hospital emergency department.</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-semibold text-lg">Can I contact the doctor for follow-up questions after my visit?</h4>
-            <p>Yes, you can call the clinic reception for assistance with doctor follow-ups.</p>
-          </div>
-        </section>
-
-        <section className="mt-8 p-6 bg-gray-50 rounded-lg border border-gray-100">
-          <h3 className="text-lg font-semibold mb-2 text-gray-800">Ask Us if you have any question?</h3>
-          <p className="text-sm text-gray-600">
-            At Wellcare Medical Center, we are here to assist you with any questions, concerns, or appointment requests. Your health and well-being are our top priorities, and we look forward to providing the care you deserve.
-          </p>
-        </section>
-      </div>
-    </main>
+  const allFaqs = faqGroups.flatMap((group) => group.items);
+  const whatsappHref = getWhatsAppHref(
+    `Hello ${siteConfig.name}, I have a question about the clinic.`
   );
-}   
+
+  return (
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-background">
+      <Breadcrumbs items={breadcrumbItems} />
+
+      <main className="section-pad bg-radial-gradient relative flex-1">
+        <div
+          className="bg-grid-pattern/30 pointer-events-none absolute inset-0"
+          aria-hidden="true"
+        />
+
+        <div className="container-wide relative z-10 mx-auto max-w-4xl">
+          <header className="mb-8 sm:mb-12">
+            <span className="bg-primary-soft mb-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-primary">
+              <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Patient Help &amp; Clinic Answers • {siteConfig.address.city}</span>
+            </span>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground text-balance sm:text-4xl lg:text-5xl">
+              Frequently Asked Questions
+            </h1>
+            <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
+              {siteConfig.name} (formerly Wellcare Medical Center) &gt; FAQs
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground text-pretty sm:text-lg">
+              Quick answers about visiting {siteConfig.name} in {siteConfig.address.area},{' '}
+              {siteConfig.address.city}, {siteConfig.address.country} — including hours, walk-ins,
+              appointments, laboratory tests, and urgent care.
+            </p>
+          </header>
+
+          <div className="space-y-8 sm:space-y-10">
+            {faqGroups.map((group) => (
+              <section
+                key={group.title}
+                aria-labelledby={`faq-group-${group.title.toLowerCase().replace(/\s+/g, '-')}`}
+                className="glass rounded-2xl border border-border/80 p-5 shadow-sm sm:rounded-3xl sm:p-8"
+              >
+                <h2
+                  id={`faq-group-${group.title.toLowerCase().replace(/\s+/g, '-')}`}
+                  className="font-display mb-4 text-lg font-bold text-foreground sm:mb-5 sm:text-2xl"
+                >
+                  {group.title}
+                </h2>
+
+                <Accordion type="single" collapsible className="space-y-3">
+                  {group.items.map((faq, idx) => (
+                    <AccordionItem
+                      key={faq.question}
+                      value={`${group.title}-${idx}`}
+                      className="overflow-hidden rounded-2xl border border-border/80 bg-background/60 px-4 sm:px-5"
+                    >
+                      <AccordionTrigger className="min-h-[48px] py-3.5 text-left text-sm font-semibold text-foreground hover:no-underline sm:py-4 sm:text-base">
+                        {faq.question}
+                      </AccordionTrigger>
+                      <AccordionContent className="pb-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                        {faq.answer}
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </section>
+            ))}
+
+            <section className="glass rounded-2xl border border-border/80 p-5 shadow-sm sm:rounded-3xl sm:p-8">
+              <h2 className="font-display text-lg font-bold text-foreground sm:text-2xl">
+                Still have a question?
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground text-pretty sm:text-base">
+                At {siteConfig.name}, our team in {siteConfig.address.area},{' '}
+                {siteConfig.address.city} is ready to assist you with appointment requests,
+                insurance inquiries, and general questions.
+              </p>
+
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a
+                  href={getPhoneHref(siteConfig.phone)}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.99] sm:w-auto"
+                >
+                  <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Call {siteConfig.phoneDisplay}</span>
+                </a>
+
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted active:scale-[0.99] sm:w-auto"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366]" aria-hidden="true" />
+                  <span>WhatsApp Us</span>
+                </a>
+
+                <Link
+                  href="/book"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted active:scale-[0.99] sm:w-auto"
+                >
+                  <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>Book Appointment</span>
+                </Link>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <CtaBanner />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema(allFaqs)) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema(breadcrumbItems)) }}
+      />
+    </div>
+  );
+}

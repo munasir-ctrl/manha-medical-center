@@ -76,20 +76,45 @@
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground selection:bg-primary/20 selection:text-primary font-sans overflow-x-hidden;
+    @apply bg-background text-foreground selection:bg-primary/20 selection:text-primary font-sans overflow-x-clip;
+    min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
   }
 
-  /* Apple-grade typography tracking */
+  /* Responsive display scale & tight mobile readability */
   h1, h2, h3, h4, h5, h6, .font-display {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.025em;
+    overflow-wrap: break-word;
   }
 
   p {
     letter-spacing: -0.011em;
+    overflow-wrap: break-word;
+  }
+
+  /* Prevent mobile browsers from zooming in when focusing booking/contact inputs */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+
+  /* Comfortable touch targets on interactive controls */
+  button,
+  [role="button"],
+  a[href] {
+    touch-action: manipulation;
   }
 }
 
@@ -97,37 +122,54 @@
   .container-px {
     @apply px-4 sm:px-6 lg:px-8;
   }
+
   .container-wide {
-    @apply mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1400px] px-4 sm:px-8 lg:px-12;
   }
-  /* Lighter backdrop blur prevents mobile scroll frame drops */
+
+  /* Mobile-friendly glass surfaces */
   .glass {
     @apply bg-background/95 backdrop-blur-md border border-border/80 shadow-lg shadow-black/[0.03];
   }
+
   .glass-dark {
     @apply bg-card/90 backdrop-blur-md border border-white/10 shadow-xl shadow-black/30;
   }
+
   .text-gradient {
     @apply bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent;
   }
+
+  /* Balanced vertical rhythm on small screens without excessive scrolling */
   .section-pad {
-    @apply py-16 sm:py-24 lg:py-32;
+    @apply py-11 sm:py-20 lg:py-28;
   }
-  /* GPU-composited hover transition instead of transition-all */
+
+  /* Only apply hover lift on devices that actually support hover */
   .card-hover {
-    @apply transition-[transform,box-shadow,border-color] duration-200 ease-out will-change-transform hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/40;
+    @apply transition-[transform,box-shadow,border-color] duration-200 ease-out md:will-change-transform md:hover:-translate-y-1 md:hover:shadow-xl md:hover:shadow-primary/5 md:hover:border-primary/40 active:scale-[0.99];
   }
+
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
-  /* Lightweight radial glow without heavy filter: blur(40px) layer */
+
   .premium-glow {
-    @apply relative before:pointer-events-none before:absolute before:-inset-2 before:-z-10 before:rounded-[inherit] before:bg-gradient-to-r before:from-primary/15 before:to-accent/15 before:blur-md before:opacity-70;
+    @apply relative before:pointer-events-none before:absolute before:-inset-1.5 sm:before:-inset-2 before:-z-10 before:rounded-[inherit] before:bg-gradient-to-r before:from-primary/15 before:to-accent/15 before:blur-md before:opacity-70;
   }
-  /* Skip offscreen paint cost on long below-the-fold sections */
+
   .lazy-section {
     content-visibility: auto;
-    contain-intrinsic-size: 1px 650px;
+    contain-intrinsic-size: 1px 550px;
+  }
+
+  /* Safe-area spacing helpers for notched phones and bottom bars */
+  .pb-safe {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .pt-safe {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
   }
 }
 
@@ -135,35 +177,42 @@
   .text-balance {
     text-wrap: balance;
   }
+
   .text-pretty {
     text-wrap: pretty;
   }
+
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  /* Native horizontal swipe track for mobile cards/tabs */
+  .mobile-snap-row {
+    @apply flex gap-3.5 overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:overflow-visible;
+  }
+
   .bg-grid-pattern {
-    background-size: 32px 32px;
+    background-size: 28px 28px;
     background-image:
       linear-gradient(to right, hsl(var(--border) / 0.25) 1px, transparent 1px),
       linear-gradient(to bottom, hsl(var(--border) / 0.25) 1px, transparent 1px);
   }
+
   .bg-radial-gradient {
     background-image: radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.12) 0%, transparent 65%);
   }
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+
   *,
   *::before,
   *::after {
