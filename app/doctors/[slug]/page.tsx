@@ -86,7 +86,7 @@ const MANHA_DOCTORS: Record<string, DoctorProfile> = {
   },
 };
 
-export function cleanDoctorSlug(raw: string): string {
+function cleanDoctorSlug(raw: string): string {
   return decodeURIComponent(raw || '')
     .toLowerCase()
     .trim()
