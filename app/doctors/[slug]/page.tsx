@@ -25,8 +25,24 @@ interface DoctorProfile {
   experience: string;
   locationLabel: string;
   languages: string;
+  photo: string;
   treatments: string[];
 }
+
+const PHOTO_BY_SLUG: Record<string, string> = {
+  'aiswarya-shajeev': '/Dr. Aiswarya Shajeev(GP Dentist).png',
+  'sheha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
+  'sneha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
+  'amna-habib-hassan': '/Dr. Amna Habib Hassan-GP Doctor.png',
+  'heena-kauser-mohammed': '/Dr. Heena Kauser Mohammed-GP Doctor.png',
+  'iffath': '/Dr. Iffath-GP Doctor.png',
+  'jibran': '/Dr. Jibran(GP Dentist).png',
+  'shameena-zahid': '/Dr. Shameena Zahid(GP Dentist).png',
+  'shamsunnisa-hasham': '/Dr. Shamsunnisa Hasham(Hijama).png',
+  'sharmeen-ishaque': '/Dr. Sharmeen Ishaque(GP Dentist).png',
+  'thasneem': '/Dr. Thasneem(Orthodontist).png',
+  'asna-haroon': '/Dr.asna-haroon-gp-dentist.png',
+};
 
 const MANHA_DOCTORS: Record<string, DoctorProfile> = {
   'sheha-beegum': {
@@ -37,6 +53,7 @@ const MANHA_DOCTORS: Record<string, DoctorProfile> = {
     experience: '8+ Years Experience',
     locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
     languages: 'English, Malayalam, Hindi',
+    photo: '/Dr. Sneha Beegum(GP Dentist).png',
     treatments: [
       'Tooth-Colored Composite Fillings',
       'Root Canal Treatment & Endodontics',
@@ -56,6 +73,7 @@ const MANHA_DOCTORS: Record<string, DoctorProfile> = {
     experience: '8+ Years Experience',
     locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
     languages: 'English, Malayalam, Hindi',
+    photo: '/Dr. Aiswarya Shajeev(GP Dentist).png',
     treatments: [
       'Comprehensive Oral Examinations',
       'Aesthetic Restorations & Veneers',
@@ -73,6 +91,7 @@ function normalizeSlug(raw: string): string {
   return decodeURIComponent(raw || '')
     .toLowerCase()
     .trim()
+    .replace(/^dr\.?\s*/i, '')
     .replace(/^dr-/, '');
 }
 
@@ -122,6 +141,12 @@ function getDoctor(rawSlug: string): DoctorProfile | null {
       const preset = MANHA_DOCTORS[slug];
       const langArray = readStringArray(found, ['languages']);
       const treatmentArray = readStringArray(found, ['services', 'treatments']);
+      const explicitPhoto = readString(found, ['photo', 'image', 'avatar', 'portrait']);
+      const photo = explicitPhoto
+        ? explicitPhoto.startsWith('/')
+          ? explicitPhoto
+          : `/${explicitPhoto}`
+        : PHOTO_BY_SLUG[slug] || preset?.photo || '';
 
       return {
         slug: readString(found, ['slug', 'id']) || slug,
@@ -141,6 +166,7 @@ function getDoctor(rawSlug: string): DoctorProfile | null {
         locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
         languages:
           (langArray && langArray.join(', ')) || preset?.languages || 'English, Arabic',
+        photo,
         treatments: treatmentArray ||
           preset?.treatments || [
             'Clinical Consultation & Diagnosis',
@@ -194,12 +220,14 @@ export default async function DoctorProfilePage({
   const whatsappHref = getWhatsAppHref(
     `Hello ${siteConfig.name}, I would like to book an appointment with ${doc.name}.`
   );
+  const photoSrc = doc.photo ? encodeURI(doc.photo) : '';
 
   const physicianSchema = {
     '@context': 'https://schema.org',
     '@type': 'Physician',
     name: doc.name,
     medicalSpecialty: doc.specialty,
+    ...(photoSrc ? { image: absoluteUrl(photoSrc) } : {}),
     url: absoluteUrl(`/doctors/${doc.slug}`),
     worksFor: {
       '@type': 'MedicalClinic',
@@ -210,7 +238,6 @@ export default async function DoctorProfilePage({
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#0F2342] antialiased">
-      {/* Subtle Back Bar */}
       <div className="border-b border-[#0F2342]/10 bg-white">
         <div className="container-wide flex h-12 items-center justify-between text-xs">
           <Link
@@ -226,23 +253,30 @@ export default async function DoctorProfilePage({
         </div>
       </div>
 
-      {/* Main Split Profile Layout */}
       <section className="py-10 sm:py-14">
         <div className="container-wide">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Portrait + Quick Action Icon Strip */}
             <div className="lg:col-span-4">
-              <div className="flex aspect-[4/4.4] w-full flex-col items-center justify-center rounded-xl border border-[#0F2342]/10 bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50 p-6 text-center shadow-xs">
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border border-[#B88A3D]/40 bg-white text-[#0F2342] shadow-sm">
-                  <UserRound className="h-12 w-12 text-[#0284C7]" aria-hidden="true" />
-                </div>
-                <p className="mt-4 text-xs font-bold tracking-widest text-[#0F2342] uppercase">
-                  {siteConfig.name}
-                </p>
-                <p className="mt-1 text-xs text-[#475569]">{doc.locationLabel}</p>
+              <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-xl border border-[#0F2342]/10 bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50 shadow-xs">
+                {photoSrc ? (
+                  <img
+                    src={photoSrc}
+                    alt={doc.name}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
+                    <div className="flex h-24 w-24 items-center justify-center rounded-full border border-[#B88A3D]/40 bg-white text-[#0F2342] shadow-sm">
+                      <UserRound className="h-12 w-12 text-[#0284C7]" aria-hidden="true" />
+                    </div>
+                    <p className="mt-4 text-xs font-bold tracking-widest text-[#0F2342] uppercase">
+                      {siteConfig.name}
+                    </p>
+                    <p className="mt-1 text-xs text-[#475569]">{doc.locationLabel}</p>
+                  </div>
+                )}
               </div>
 
-              {/* 4 Square Quick-Action Buttons Under Portrait */}
               <div className="mt-4 flex items-center justify-center gap-2.5">
                 <Link
                   href={`/book?doctor=${doc.slug}`}
@@ -284,7 +318,6 @@ export default async function DoctorProfilePage({
               </div>
             </div>
 
-            {/* Right Column: Specialty Pill, Name, Credentials, Meta & Treatments Box */}
             <div className="min-w-0 lg:col-span-8">
               <span className="inline-block rounded-md border border-[#E2E8F0] bg-[#F1F5F9] px-3 py-1 text-xs font-medium text-[#334155]">
                 {doc.specialty}
@@ -298,7 +331,6 @@ export default async function DoctorProfilePage({
                 {doc.qualification}
               </p>
 
-              {/* Metadata Rows */}
               <div className="mt-6 space-y-2.5 text-sm text-[#334155]">
                 <div className="flex items-center gap-2.5">
                   <MapPin className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
@@ -325,7 +357,6 @@ export default async function DoctorProfilePage({
                 </div>
               </div>
 
-              {/* Bordered Treatments Offered Card */}
               <div className="mt-8 rounded-sm border border-[#B88A3D]/45 bg-white p-6 shadow-2xs sm:p-7">
                 <h2 className="text-xs font-bold tracking-widest text-[#B88A3D] uppercase">
                   Treatments Offered

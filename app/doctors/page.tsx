@@ -14,7 +14,23 @@ interface DirectoryDoctor {
   specialty: string;
   qualification: string;
   experience: string;
+  photo: string;
 }
+
+const PHOTO_BY_SLUG: Record<string, string> = {
+  'aiswarya-shajeev': '/Dr. Aiswarya Shajeev(GP Dentist).png',
+  'sheha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
+  'sneha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
+  'amna-habib-hassan': '/Dr. Amna Habib Hassan-GP Doctor.png',
+  'heena-kauser-mohammed': '/Dr. Heena Kauser Mohammed-GP Doctor.png',
+  'iffath': '/Dr. Iffath-GP Doctor.png',
+  'jibran': '/Dr. Jibran(GP Dentist).png',
+  'shameena-zahid': '/Dr. Shameena Zahid(GP Dentist).png',
+  'shamsunnisa-hasham': '/Dr. Shamsunnisa Hasham(Hijama).png',
+  'sharmeen-ishaque': '/Dr. Sharmeen Ishaque(GP Dentist).png',
+  'thasneem': '/Dr. Thasneem(Orthodontist).png',
+  'asna-haroon': '/Dr.asna-haroon-gp-dentist.png',
+};
 
 const FALLBACK_DOCTORS: DirectoryDoctor[] = [
   {
@@ -23,6 +39,7 @@ const FALLBACK_DOCTORS: DirectoryDoctor[] = [
     specialty: 'General Practitioner Dentist',
     qualification: 'BDS',
     experience: '8+ Years Experience',
+    photo: '/Dr. Sneha Beegum(GP Dentist).png',
   },
   {
     slug: 'aiswarya-shajeev',
@@ -30,6 +47,7 @@ const FALLBACK_DOCTORS: DirectoryDoctor[] = [
     specialty: 'General Dentist',
     qualification: 'BDS',
     experience: '8+ Years Experience',
+    photo: '/Dr. Aiswarya Shajeev(GP Dentist).png',
   },
 ];
 
@@ -37,6 +55,7 @@ function normalizeSlug(raw: string): string {
   return String(raw || '')
     .toLowerCase()
     .trim()
+    .replace(/^dr\.?\s*/i, '')
     .replace(/^dr-/, '');
 }
 
@@ -50,6 +69,55 @@ function readStringField(item: unknown, keys: string[], fallback: string): strin
     }
   }
   return fallback;
+}
+
+function resolveDoctorPhoto(item: unknown, slug: string): string {
+  const explicitPhoto = readStringField(item, ['photo', 'image', 'avatar', 'portrait'], '');
+  if (explicitPhoto) {
+    return explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
+  }
+  return PHOTO_BY_SLUG[slug] || '';
+}
+
+function DoctorCard({ doc }: { doc: DirectoryDoctor }) {
+  const [imgError, setImgError] = useState(false);
+  const src = !imgError && doc.photo ? encodeURI(doc.photo) : '';
+
+  return (
+    <Link
+      href={`/doctors/${doc.slug}`}
+      className="group flex flex-col overflow-hidden rounded-xl border border-[#0F2342]/10 bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#B88A3D]/50 hover:shadow-lg"
+    >
+      <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50">
+        {src ? (
+          <img
+            src={src}
+            alt={doc.name}
+            onError={() => setImgError(true)}
+            className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-[#0F2342]/70">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B88A3D]/40 bg-white/90 text-[#0F2342] shadow-xs">
+              <UserRound className="h-10 w-10 text-[#0284C7]" aria-hidden="true" />
+            </div>
+            <span className="rounded-full bg-white/90 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-[#0F2342] uppercase">
+              {doc.qualification}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-5 text-center">
+        <h2 className="font-display text-sm font-bold tracking-wider text-[#B88A3D] uppercase transition-colors group-hover:text-[#0F2342]">
+          {doc.name}
+        </h2>
+        <p className="mt-1.5 text-[11px] font-medium tracking-wider text-[#475569] uppercase">
+          {doc.specialty}
+        </p>
+      </div>
+    </Link>
+  );
 }
 
 function DoctorsDirectoryContent() {
@@ -89,6 +157,7 @@ function DoctorsDirectoryContent() {
               ['experience', 'experienceText', 'yearsOfExperience'],
               'Experienced Clinician'
             ),
+            photo: resolveDoctorPhoto(d, cleanSlug),
           };
         })
       : [];
@@ -135,7 +204,6 @@ function DoctorsDirectoryContent() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#0F2342] antialiased">
-      {/* Top Editorial Title Bar */}
       <section className="border-b border-[#0F2342]/10 bg-white py-10 sm:py-14">
         <div className="container-wide text-center">
           <p className="text-xs font-bold tracking-[0.2em] text-[#B88A3D] uppercase">
@@ -149,7 +217,6 @@ function DoctorsDirectoryContent() {
             Sharjah.
           </p>
 
-          {/* Filter & Search Bar */}
           <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
             <select
               aria-label="Select by specialisation"
@@ -182,7 +249,6 @@ function DoctorsDirectoryContent() {
         </div>
       </section>
 
-      {/* Doctor Cards Grid */}
       <section className="py-12 sm:py-16">
         <div className="container-wide">
           {filteredDoctors.length === 0 ? (
@@ -204,33 +270,7 @@ function DoctorsDirectoryContent() {
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {filteredDoctors.map((doc) => (
-                <Link
-                  key={doc.slug}
-                  href={`/doctors/${doc.slug}`}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-[#0F2342]/10 bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#B88A3D]/50 hover:shadow-lg"
-                >
-                  {/* Clean Portrait Frame */}
-                  <div className="relative flex aspect-[4/4.3] w-full items-center justify-center bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50">
-                    <div className="flex flex-col items-center gap-2 text-[#0F2342]/70">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B88A3D]/40 bg-white/90 text-[#0F2342] shadow-xs">
-                        <UserRound className="h-10 w-10 text-[#0284C7]" aria-hidden="true" />
-                      </div>
-                      <span className="rounded-full bg-white/90 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-[#0F2342] uppercase">
-                        {doc.qualification}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Centered Gold Name + Specialty Below Image */}
-                  <div className="flex flex-1 flex-col items-center justify-center px-4 py-5 text-center">
-                    <h2 className="font-display text-sm font-bold tracking-wider text-[#B88A3D] uppercase transition-colors group-hover:text-[#0F2342]">
-                      {doc.name}
-                    </h2>
-                    <p className="mt-1.5 text-[11px] font-medium tracking-wider text-[#475569] uppercase">
-                      {doc.specialty}
-                    </p>
-                  </div>
-                </Link>
+                <DoctorCard key={doc.slug} doc={doc} />
               ))}
             </div>
           )}
