@@ -2,209 +2,202 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 62% 35%; /* #21438f - Clinic Deep Blue */
-    --primary-foreground: 0 0% 100%;
-    --primary-soft: 221 62% 94%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 193 88% 60%; /* #3bc3f3 - Clinic Cyan */
-    --accent-foreground: 222 47% 11%;
-    --accent-soft: 193 88% 94%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221 62% 35%;
-    --radius: 1rem;
-    --chart-1: 221 62% 35%;
-    --chart-2: 193 88% 60%;
-    --chart-3: 222 47% 30%;
-    --chart-4: 38 92% 50%;
-    --chart-5: 142 76% 36%;
-  }
+:root {
+  --background: #f6f9fc;
+  --foreground: #13294b;
+  --card: #ffffff;
+  --card-foreground: #13294b;
+  --popover: #ffffff;
+  --popover-foreground: #13294b;
+  --primary: #13294b;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f1f8;
+  --secondary-foreground: #13294b;
+  --muted: #eef3f8;
+  --muted-foreground: #475d7c;
+  --accent: #0088a8;
+  --accent-foreground: #ffffff;
+  --destructive: #c62828;
+  --destructive-foreground: #ffffff;
+  --success: #0e8a5f;
+  --success-foreground: #ffffff;
+  --border: #d6e2ee;
+  --input: #cbd9e7;
+  --ring: #0088a8;
+  --radius: 0.75rem;
+}
 
-  .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 193 88% 60%; /* Cyan accent for dark mode contrast */
-    --primary-foreground: 222 47% 6%;
-    --primary-soft: 193 60% 15%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 15%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 221 62% 55%;
-    --accent-foreground: 210 40% 98%;
-    --accent-soft: 221 40% 15%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --success: 142 71% 45%;
-    --success-foreground: 222 47% 6%;
-    --warning: 38 92% 55%;
-    --warning-foreground: 222 47% 6%;
-    --border: 217.2 32.6% 18%;
-    --input: 217.2 32.6% 18%;
-    --ring: 193 88% 60%;
-    --chart-1: 193 88% 60%;
-    --chart-2: 221 62% 55%;
-    --chart-3: 210 40% 70%;
-    --chart-4: 38 92% 55%;
-    --chart-5: 142 71% 45%;
-  }
+.dark {
+  --background: #0b1628;
+  --foreground: #f1f6fb;
+  --card: #102038;
+  --card-foreground: #f1f6fb;
+  --popover: #102038;
+  --popover-foreground: #f1f6fb;
+  --primary: #38bdf8;
+  --primary-foreground: #071322;
+  --secondary: #172b49;
+  --secondary-foreground: #e6eff8;
+  --muted: #152640;
+  --muted-foreground: #9cb3cf;
+  --accent: #22d3ee;
+  --accent-foreground: #071322;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --success: #34d399;
+  --success-foreground: #071322;
+  --border: #1e3556;
+  --input: #254168;
+  --ring: #38bdf8;
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
   html {
     scroll-behavior: smooth;
-    max-width: 100%;
-    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
-    @apply bg-background text-foreground selection:bg-primary/20 selection:text-primary font-sans overflow-x-clip;
-    min-height: 100dvh;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-tap-highlight-color: transparent;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: clip;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  /* Responsive display scale & tight mobile readability */
-  h1, h2, h3, h4, h5, h6, .font-display {
-    letter-spacing: -0.025em;
-    overflow-wrap: break-word;
-  }
-
-  p {
-    letter-spacing: -0.011em;
-    overflow-wrap: break-word;
-  }
-
-  /* Prevent mobile browsers from zooming in when focusing booking/contact inputs */
-  input,
-  select,
-  textarea {
-    font-size: max(1rem, 16px);
-  }
-
-  /* Comfortable touch targets on interactive controls */
-  button,
-  [role="button"],
-  a[href] {
-    touch-action: manipulation;
-  }
-}
-
-@layer components {
-  .container-px {
-    @apply px-4 sm:px-6 lg:px-8;
-  }
-
-  .container-wide {
-    @apply mx-auto w-full max-w-[1400px] px-4 sm:px-8 lg:px-12;
-  }
-
-  /* Mobile-friendly glass surfaces */
-  .glass {
-    @apply bg-background/95 backdrop-blur-md border border-border/80 shadow-lg shadow-black/[0.03];
-  }
-
-  .glass-dark {
-    @apply bg-card/90 backdrop-blur-md border border-white/10 shadow-xl shadow-black/30;
-  }
-
-  .text-gradient {
-    @apply bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent;
-  }
-
-  /* Balanced vertical rhythm on small screens without excessive scrolling */
-  .section-pad {
-    @apply py-11 sm:py-20 lg:py-28;
-  }
-
-  /* Only apply hover lift on devices that actually support hover */
-  .card-hover {
-    @apply transition-[transform,box-shadow,border-color] duration-200 ease-out md:will-change-transform md:hover:-translate-y-1 md:hover:shadow-xl md:hover:shadow-primary/5 md:hover:border-primary/40 active:scale-[0.99];
-  }
-
-  .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
-  }
-
-  .premium-glow {
-    @apply relative before:pointer-events-none before:absolute before:-inset-1.5 sm:before:-inset-2 before:-z-10 before:rounded-[inherit] before:bg-gradient-to-r before:from-primary/15 before:to-accent/15 before:blur-md before:opacity-70;
-  }
-
-  .lazy-section {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 550px;
-  }
-
-  /* Safe-area spacing helpers for notched phones and bottom bars */
-  .pb-safe {
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  }
-
-  .pt-safe {
-    padding-top: max(0.75rem, env(safe-area-inset-top));
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .font-sans {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
-  .text-pretty {
-    text-wrap: pretty;
+  .font-display {
+    font-family: var(--font-display), var(--font-sans), Georgia, serif;
+    letter-spacing: -0.025em;
+  }
+
+  .container-wide {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-wide {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-wide {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section-pad {
+    padding-block: 3rem;
+  }
+
+  @media (min-width: 640px) {
+    .section-pad {
+      padding-block: 4.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .section-pad {
+      padding-block: 5.5rem;
+    }
+  }
+
+  .bg-primary-soft {
+    background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .text-success {
+    color: var(--success);
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(120deg, var(--primary) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-radial-gradient {
+    background-image: radial-gradient(
+      ellipse 80% 50% at 50% -10%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 70%
+    );
+  }
+
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .glass {
+    background-color: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .card-hover {
+    transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .card-hover:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .focus-ring {
+    outline: none;
+  }
+
+  .focus-ring:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
+    border-color: var(--ring);
+  }
+
+  .mobile-snap-row {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+
+  .mobile-snap-row::-webkit-scrollbar {
+    display: none;
   }
 
   .scrollbar-hide {
-    -ms-overflow-style: none;
     scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
 
-  /* Native horizontal swipe track for mobile cards/tabs */
-  .mobile-snap-row {
-    @apply flex gap-3.5 overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:overflow-visible;
-  }
-
-  .bg-grid-pattern {
-    background-size: 28px 28px;
-    background-image:
-      linear-gradient(to right, hsl(var(--border) / 0.25) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--border) / 0.25) 1px, transparent 1px);
-  }
-
-  .bg-radial-gradient {
-    background-image: radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.12) 0%, transparent 65%);
+  .lazy-section {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 600px;
   }
 }
 
@@ -213,11 +206,9 @@
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .card-hover,
+  .card-hover:hover {
+    transition: none;
+    transform: none;
   }
 }

@@ -28,7 +28,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { navLinks } from '@/lib/nav';
-import { siteConfig } from '@/lib/site';
+import { getPhoneHref, getWhatsAppHref, siteConfig } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -101,50 +101,64 @@ export function Header() {
   }, [mobileOpen, searchOpen]);
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : '';
-    return () => {
+    const previousOverflow = document.body.style.overflow;
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
       document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = previousOverflow;
     };
   }, [mobileOpen]);
+
+  const phoneHref = getPhoneHref(siteConfig.phone);
+  const whatsappHref = getWhatsAppHref(
+    `Hello ${siteConfig.name}, I would like to inquire about an appointment.`
+  );
 
   return (
     <Fragment>
       {/* Top Bar (Desktop) */}
-      <div className="hidden border-b border-[#3bc3f3]/20 bg-gradient-to-r from-[#21438f] via-[#1a3573] to-[#12234c] text-white lg:block">
+      <div className="hidden border-b border-[#38BDF8]/20 bg-gradient-to-r from-[#13294B] via-[#1A3662] to-[#0E1E38] text-white lg:block">
         <div className="container-wide flex items-center justify-between py-2 text-xs tracking-wide">
           <div className="flex items-center gap-6">
             <a
-              href={`tel:${siteConfig.phone}`}
-              className="flex items-center gap-2 transition-colors hover:text-[#3bc3f3]"
+              href={phoneHref}
+              className="flex items-center gap-2 transition-colors hover:text-[#5CE1E6]"
             >
-              <Phone className="h-3.5 w-3.5 text-[#3bc3f3]" />
-              <span className="font-medium">{siteConfig.phoneDisplay}</span>
+              <Phone className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
+              <span className="font-medium tabular-nums">{siteConfig.phoneDisplay}</span>
             </a>
             <span className="flex items-center gap-1.5 text-white/80">
-              <span className="h-1 w-1 rounded-full bg-[#3bc3f3]" />
-              {siteConfig.address.area}, {siteConfig.address.city}
+              <span className="h-1 w-1 rounded-full bg-[#5CE1E6]" aria-hidden="true" />
+              <span>
+                {siteConfig.address.area}, {siteConfig.address.city} • {siteConfig.time}
+              </span>
             </span>
           </div>
-          <div className="flex items-center gap-4 text-white/90">
+          <div className="flex items-center gap-3 text-white/90">
             <button
               type="button"
               onClick={() => toggleLanguage('en')}
               className={cn(
-                'rounded px-2.5 py-0.5 transition-colors hover:text-[#3bc3f3]',
+                'rounded px-2.5 py-0.5 transition-colors hover:text-[#5CE1E6]',
                 lang === 'en' &&
-                  'font-semibold text-[#3bc3f3] underline decoration-[#3bc3f3]/60 underline-offset-4'
+                  'font-semibold text-[#5CE1E6] underline decoration-[#5CE1E6]/60 underline-offset-4'
               )}
             >
               English
             </button>
-            <span className="text-white/30">|</span>
+            <span className="text-white/30" aria-hidden="true">
+              |
+            </span>
             <button
               type="button"
               onClick={() => toggleLanguage('ar')}
               className={cn(
-                'rounded px-2.5 py-0.5 transition-colors hover:text-[#3bc3f3]',
+                'rounded px-2.5 py-0.5 transition-colors hover:text-[#5CE1E6]',
                 lang === 'ar' &&
-                  'font-semibold text-[#3bc3f3] underline decoration-[#3bc3f3]/60 underline-offset-4'
+                  'font-semibold text-[#5CE1E6] underline decoration-[#5CE1E6]/60 underline-offset-4'
               )}
             >
               العربية
@@ -156,13 +170,13 @@ export function Header() {
       {/* Main Header */}
       <header
         className={cn(
-          'pt-safe sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur-md transition-shadow duration-200',
-          scrolled && 'shadow-md shadow-black/[0.04]'
+          'pt-safe sticky top-0 z-50 w-full border-b border-border/60 bg-background/95 backdrop-blur-md transition-shadow duration-200',
+          scrolled && 'shadow-md shadow-[#13294B]/[0.05]'
         )}
       >
         <div className="container-wide">
           <div className="flex h-16 items-center justify-between gap-2 sm:gap-4 lg:h-20">
-            {/* Prominent Brand Logo */}
+            {/* Brand Logo */}
             <Link
               href="/"
               className="focus-ring flex min-w-0 items-center rounded-lg py-1"
@@ -171,7 +185,7 @@ export function Header() {
               <div className="relative h-10 w-36 shrink-0 sm:h-12 sm:w-48 lg:h-14 lg:w-60">
                 <Image
                   src="/Logo.png"
-                  alt="Manha Medical Center Logo"
+                  alt={`${siteConfig.name} Logo`}
                   fill
                   sizes="(max-width: 640px) 144px, (max-width: 1024px) 192px, 240px"
                   className="object-contain object-left"
@@ -184,7 +198,7 @@ export function Header() {
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
               {navLinks.map((link) => {
                 const navKey = getTranslationKey(link.title);
-                const isOpen = link.mega && megaOpen === link.title;
+                const isOpen = Boolean(link.mega && megaOpen === link.title);
 
                 return (
                   <div
@@ -196,31 +210,35 @@ export function Header() {
                     <Link
                       href={link.href}
                       className={cn(
-                        'focus-ring flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-[#21438f]',
+                        'focus-ring flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-[#0088A8]',
                         pathname === link.href || pathname.startsWith(link.href + '/')
-                          ? 'font-semibold text-[#21438f]'
+                          ? 'font-semibold text-[#13294B] dark:text-foreground'
                           : 'text-foreground/80'
                       )}
                     >
-                      {t(navKey) || link.title}
+                      <span>{t(navKey) || link.title}</span>
                       {link.mega && (
                         <ChevronDown
-                          className={cn('h-4 w-4 transition-transform duration-150', isOpen && 'rotate-180')}
+                          className={cn(
+                            'h-4 w-4 transition-transform duration-150',
+                            isOpen && 'rotate-180'
+                          )}
+                          aria-hidden="true"
                         />
                       )}
                     </Link>
 
                     {/* Mega Menu */}
                     <AnimatePresence>
-                      {isOpen && (
+                      {isOpen && link.items && link.items.length > 0 && (
                         <motion.div
                           initial={{ opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: 6 }}
                           transition={{ duration: 0.15, ease: 'easeOut' }}
-                          className="absolute left-1/2 top-full z-50 w-[640px] -translate-x-1/2 pt-3"
+                          className="absolute top-full left-1/2 z-50 w-[640px] -translate-x-1/2 pt-3"
                         >
-                          <div className="glass rounded-2xl border border-border/60 bg-background/95 p-4 shadow-xl">
+                          <div className="glass rounded-2xl border border-border/70 bg-background/95 p-4 shadow-xl">
                             <div className="grid grid-cols-2 gap-1">
                               {link.items.map((item) => {
                                 const Icon = ICON_MAP[item.icon] || Circle;
@@ -233,16 +251,18 @@ export function Header() {
                                   <Link
                                     key={item.href}
                                     href={item.href}
-                                    className="group flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-[#21438f]/5"
+                                    className="group flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-[#13294B]/5"
                                   >
-                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#21438f]/10 text-[#21438f] transition-colors group-hover:bg-[#21438f] group-hover:text-white">
-                                      <Icon className="h-5 w-5" />
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#13294B]/10 text-[#13294B] transition-colors group-hover:bg-[#13294B] group-hover:text-white">
+                                      <Icon className="h-5 w-5" aria-hidden="true" />
                                     </div>
                                     <div>
                                       <div className="text-sm font-semibold text-foreground">
                                         {displayTitle}
                                       </div>
-                                      <div className="text-xs text-muted-foreground">{item.description}</div>
+                                      <div className="text-xs text-muted-foreground">
+                                        {item.description}
+                                      </div>
                                     </div>
                                   </Link>
                                 );
@@ -254,9 +274,10 @@ export function Header() {
                               </span>
                               <Link
                                 href={link.href}
-                                className="flex items-center gap-1 text-xs font-semibold text-[#21438f] hover:underline"
+                                className="flex items-center gap-1 text-xs font-semibold text-[#0088A8] hover:underline"
                               >
-                                {t('seeAll') || 'View all'} <ChevronRight className="h-3 w-3" />
+                                <span>{t('seeAll') || 'View all'}</span>
+                                <ChevronRight className="h-3 w-3" aria-hidden="true" />
                               </Link>
                             </div>
                           </div>
@@ -273,44 +294,44 @@ export function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 rounded-full"
+                className="h-11 w-11 rounded-full"
                 onClick={() => setSearchOpen((v) => !v)}
-                aria-label="Search"
+                aria-label="Toggle search"
                 aria-expanded={searchOpen}
               >
-                <Search className="h-5 w-5" />
+                <Search className="h-5 w-5" aria-hidden="true" />
               </Button>
               <ThemeToggle />
               <Button
                 asChild
                 variant="outline"
                 size="sm"
-                className="hidden border-[#21438f]/30 text-[#21438f] hover:bg-[#21438f]/10 md:inline-flex"
+                className="hidden border-[#13294B]/25 text-[#13294B] hover:bg-[#13294B]/5 dark:border-border dark:text-foreground md:inline-flex"
               >
-                <a href={`tel:${siteConfig.phone}`} className="flex items-center gap-1.5">
-                  <Phone className="h-4 w-4 text-[#3bc3f3]" />
-                  {t('call') || 'Call'}
+                <a href={phoneHref} className="flex items-center gap-1.5">
+                  <Phone className="h-4 w-4 text-[#0088A8]" aria-hidden="true" />
+                  <span>{t('call') || 'Call'}</span>
                 </a>
               </Button>
               <Button
                 asChild
                 size="sm"
-                className="hidden bg-[#21438f] text-white hover:bg-[#1a3573] md:inline-flex"
+                className="hidden bg-[#13294B] text-white hover:bg-[#1D3B6B] md:inline-flex"
               >
                 <Link href="/book" className="flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4 text-[#3bc3f3]" />
-                  {t('bookAppointment') || 'Book Appointment'}
+                  <Calendar className="h-4 w-4 text-[#5CE1E6]" aria-hidden="true" />
+                  <span>{t('bookAppointment') || 'Book Appointment'}</span>
                 </Link>
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 lg:hidden"
+                className="h-11 w-11 lg:hidden"
                 onClick={() => setMobileOpen(true)}
-                aria-label="Open menu"
+                aria-label="Open navigation menu"
                 aria-expanded={mobileOpen}
               >
-                <Menu className="h-6 w-6" />
+                <Menu className="h-6 w-6" aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -328,27 +349,36 @@ export function Header() {
             >
               <div className="container-wide py-3 sm:py-4">
                 <form action="/doctors" method="get" className="flex items-center gap-2">
-                  <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  <Search
+                    className="h-5 w-5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   <input
                     type="search"
                     name="q"
-                    placeholder={t('searchPlaceholder') || 'Search doctors, specialties, or treatments...'}
-                    className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+                    placeholder={
+                      t('searchPlaceholder') || 'Search doctors, specialties, or treatments...'
+                    }
+                    className="min-h-[44px] min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
                     autoFocus
-                    aria-label="Search"
+                    aria-label="Search doctors, specialties, or treatments"
                   />
-                  <Button type="submit" size="sm" className="shrink-0 bg-[#21438f] text-white hover:bg-[#1a3573]">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    className="min-h-[40px] shrink-0 bg-[#13294B] text-white hover:bg-[#1D3B6B]"
+                  >
                     Search
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 shrink-0 sm:hidden"
+                    className="h-10 w-10 shrink-0 sm:hidden"
                     onClick={() => setSearchOpen(false)}
                     aria-label="Close search"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </form>
               </div>
@@ -368,15 +398,18 @@ export function Header() {
             className="fixed inset-0 z-[60] lg:hidden"
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile menu"
+            aria-label="Mobile navigation menu"
           >
-            <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+            <div
+              className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+              onClick={() => setMobileOpen(false)}
+            />
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="pb-safe pt-safe absolute right-0 top-0 flex h-[100dvh] w-[88vw] max-w-sm flex-col justify-between overflow-y-auto bg-background p-5 shadow-2xl will-change-transform"
+              className="pb-safe pt-safe absolute top-0 right-0 flex h-[100dvh] w-[88vw] max-w-sm flex-col justify-between overflow-y-auto bg-background p-5 shadow-2xl will-change-transform"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-4">
@@ -384,7 +417,7 @@ export function Header() {
                     <div className="relative h-10 w-40 shrink-0">
                       <Image
                         src="/Logo.png"
-                        alt="Manha Medical Center Logo"
+                        alt={`${siteConfig.name} Logo`}
                         fill
                         sizes="160px"
                         className="object-contain object-left"
@@ -394,11 +427,11 @@ export function Header() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-10 w-10 rounded-full"
+                    className="h-11 w-11 rounded-full"
                     onClick={() => setMobileOpen(false)}
-                    aria-label="Close menu"
+                    aria-label="Close navigation menu"
                   >
-                    <X className="h-6 w-6" />
+                    <X className="h-6 w-6" aria-hidden="true" />
                   </Button>
                 </div>
 
@@ -408,9 +441,9 @@ export function Header() {
                     type="button"
                     onClick={() => toggleLanguage('en')}
                     className={cn(
-                      'min-h-[38px] flex-1 rounded-lg text-xs font-semibold transition-colors',
+                      'min-h-[44px] flex-1 rounded-lg text-xs font-semibold transition-colors',
                       lang === 'en'
-                        ? 'bg-background text-[#21438f] shadow-sm'
+                        ? 'bg-background text-[#13294B] shadow-xs dark:text-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
@@ -420,9 +453,9 @@ export function Header() {
                     type="button"
                     onClick={() => toggleLanguage('ar')}
                     className={cn(
-                      'min-h-[38px] flex-1 rounded-lg text-xs font-semibold transition-colors',
+                      'min-h-[44px] flex-1 rounded-lg text-xs font-semibold transition-colors',
                       lang === 'ar'
-                        ? 'bg-background text-[#21438f] shadow-sm'
+                        ? 'bg-background text-[#13294B] shadow-xs dark:text-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
@@ -434,16 +467,17 @@ export function Header() {
                   {navLinks.map((link) => {
                     const navKey = getTranslationKey(link.title);
                     const isExpanded = megaOpen === link.title;
+                    const hasSubItems = Boolean(link.items && link.items.length > 0);
 
                     return (
                       <div key={link.title}>
-                        {link.items.length > 0 ? (
+                        {hasSubItems ? (
                           <Fragment>
                             <button
                               type="button"
                               onClick={() => setMegaOpen(isExpanded ? null : link.title)}
                               aria-expanded={isExpanded}
-                              className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-base font-medium active:bg-muted hover:bg-muted"
+                              className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-base font-medium hover:bg-muted active:bg-muted"
                             >
                               <span>{t(navKey) || link.title}</span>
                               <ChevronDown
@@ -451,10 +485,11 @@ export function Header() {
                                   'h-4 w-4 shrink-0 transition-transform duration-150',
                                   isExpanded && 'rotate-180'
                                 )}
+                                aria-hidden="true"
                               />
                             </button>
                             <AnimatePresence>
-                              {isExpanded && (
+                              {isExpanded && link.items && (
                                 <motion.div
                                   initial={{ height: 0, opacity: 0 }}
                                   animate={{ height: 'auto', opacity: 1 }}
@@ -462,7 +497,7 @@ export function Header() {
                                   transition={{ duration: 0.18 }}
                                   className="overflow-hidden"
                                 >
-                                  <div className="my-1 ml-3 flex flex-col gap-0.5 border-l-2 border-[#21438f]/20 pl-3">
+                                  <div className="my-1 ml-3 flex flex-col gap-0.5 border-l-2 border-[#13294B]/20 pl-3">
                                     {link.items.map((item) => {
                                       const itemKey = getTranslationKey(item.title);
                                       const mobileTitle = link.title.toLowerCase().includes('doctor')
@@ -473,7 +508,7 @@ export function Header() {
                                         <Link
                                           key={item.href}
                                           href={item.href}
-                                          className="flex min-h-[42px] items-center rounded-lg px-3 py-2 text-sm text-muted-foreground active:bg-muted hover:text-[#21438f]"
+                                          className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-[#0088A8] active:bg-muted"
                                         >
                                           {mobileTitle}
                                         </Link>
@@ -488,8 +523,9 @@ export function Header() {
                           <Link
                             href={link.href}
                             className={cn(
-                              'flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-base font-medium active:bg-muted hover:bg-muted',
-                              pathname === link.href && 'bg-[#21438f]/10 font-semibold text-[#21438f]'
+                              'flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-base font-medium hover:bg-muted active:bg-muted',
+                              pathname === link.href &&
+                                'bg-[#13294B]/10 font-semibold text-[#13294B] dark:text-foreground'
                             )}
                           >
                             {t(navKey) || link.title}
@@ -502,10 +538,14 @@ export function Header() {
               </div>
 
               <div className="mt-6 flex flex-col gap-2.5 border-t border-border/60 pt-4">
-                <Button asChild size="lg" className="min-h-[48px] w-full bg-[#21438f] text-white hover:bg-[#1a3573]">
+                <Button
+                  asChild
+                  size="lg"
+                  className="min-h-[48px] w-full bg-[#13294B] text-white hover:bg-[#1D3B6B]"
+                >
                   <Link href="/book" className="flex items-center justify-center gap-2">
-                    <Calendar className="h-5 w-5 text-[#3bc3f3]" />
-                    {t('bookAppointment') || 'Book Appointment'}
+                    <Calendar className="h-5 w-5 text-[#5CE1E6]" aria-hidden="true" />
+                    <span>{t('bookAppointment') || 'Book Appointment'}</span>
                   </Link>
                 </Button>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -513,27 +553,27 @@ export function Header() {
                     asChild
                     variant="outline"
                     size="lg"
-                    className="min-h-[48px] w-full border-[#21438f]/30 text-[#21438f] hover:bg-[#21438f]/10"
+                    className="min-h-[48px] w-full border-[#13294B]/25 text-[#13294B] hover:bg-[#13294B]/5 dark:border-border dark:text-foreground"
                   >
-                    <a href={`tel:${siteConfig.phone}`} className="flex items-center justify-center gap-2">
-                      <Phone className="h-4 w-4 text-[#3bc3f3]" />
-                      {t('call') || 'Call'}
+                    <a href={phoneHref} className="flex items-center justify-center gap-2">
+                      <Phone className="h-4 w-4 text-[#0088A8]" aria-hidden="true" />
+                      <span>{t('call') || 'Call'}</span>
                     </a>
                   </Button>
                   <Button
                     asChild
                     variant="secondary"
                     size="lg"
-                    className="min-h-[48px] w-full bg-[#25D366]/10 text-[#1b9e4b] dark:text-[#25D366] hover:bg-[#25D366]/20"
+                    className="min-h-[48px] w-full bg-[#25D366]/10 text-[#1b9e4b] hover:bg-[#25D366]/20 dark:text-[#25D366]"
                   >
                     <a
-                      href={`https://wa.me/${siteConfig.whatsapp}`}
+                      href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center gap-2"
                     >
-                      <MessageCircle className="h-4 w-4" />
-                      WhatsApp
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>WhatsApp</span>
                     </a>
                   </Button>
                 </div>
