@@ -17,19 +17,19 @@ interface DirectoryDoctor {
   photo: string;
 }
 
-const PHOTO_BY_SLUG: Record<string, string> = {
+const PHOTO_BY_KEY: Record<string, string> = {
   'aiswarya-shajeev': '/Dr. Aiswarya Shajeev(GP Dentist).png',
   'sheha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
   'sneha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
+  'asna-haroon': '/Dr.asna-haroon-gp-dentist.png',
+  'jibran': '/Dr. Jibran(GP Dentist).png',
+  'shameena-zahid': '/Dr. Shameena Zahid(GP Dentist).png',
+  'sharmeen-ishaque': '/Dr. Sharmeen Ishaque(GP Dentist).png',
+  'thasneem': '/Dr. Thasneem(Orthodontist).png',
+  'shamsunnisa-hasham': '/Dr. Shamsunnisa Hasham(Hijama).png',
   'amna-habib-hassan': '/Dr. Amna Habib Hassan-GP Doctor.png',
   'heena-kauser-mohammed': '/Dr. Heena Kauser Mohammed-GP Doctor.png',
   'iffath': '/Dr. Iffath-GP Doctor.png',
-  'jibran': '/Dr. Jibran(GP Dentist).png',
-  'shameena-zahid': '/Dr. Shameena Zahid(GP Dentist).png',
-  'shamsunnisa-hasham': '/Dr. Shamsunnisa Hasham(Hijama).png',
-  'sharmeen-ishaque': '/Dr. Sharmeen Ishaque(GP Dentist).png',
-  'thasneem': '/Dr. Thasneem(Orthodontist).png',
-  'asna-haroon': '/Dr.asna-haroon-gp-dentist.png',
 };
 
 const FALLBACK_DOCTORS: DirectoryDoctor[] = [
@@ -51,12 +51,14 @@ const FALLBACK_DOCTORS: DirectoryDoctor[] = [
   },
 ];
 
-function normalizeSlug(raw: string): string {
+function cleanSlug(raw: string): string {
   return String(raw || '')
     .toLowerCase()
     .trim()
     .replace(/^dr\.?\s*/i, '')
-    .replace(/^dr-/, '');
+    .replace(/^dr-/, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 function readStringField(item: unknown, keys: string[], fallback: string): string {
@@ -71,12 +73,16 @@ function readStringField(item: unknown, keys: string[], fallback: string): strin
   return fallback;
 }
 
-function resolveDoctorPhoto(item: unknown, slug: string): string {
+function resolveDoctorPhoto(item: unknown, slug: string, name: string): string {
+  const nameKey = cleanSlug(name);
+  if (PHOTO_BY_KEY[slug]) return PHOTO_BY_KEY[slug];
+  if (PHOTO_BY_KEY[nameKey]) return PHOTO_BY_KEY[nameKey];
+
   const explicitPhoto = readStringField(item, ['photo', 'image', 'avatar', 'portrait'], '');
   if (explicitPhoto) {
     return explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
   }
-  return PHOTO_BY_SLUG[slug] || '';
+  return '';
 }
 
 function DoctorCard({ doc }: { doc: DirectoryDoctor }) {
@@ -131,16 +137,10 @@ function DoctorsDirectoryContent() {
       ? doctors.map((d) => {
           const name = readStringField(d, ['name', 'fullName'], 'Specialist');
           const rawSlug = readStringField(d, ['slug', 'id'], '');
-          const cleanSlug =
-            normalizeSlug(rawSlug) ||
-            name
-              .toLowerCase()
-              .replace(/^dr\.?\s*/i, '')
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/^-|-$/g, '');
+          const normalized = cleanSlug(rawSlug) || cleanSlug(name);
 
           return {
-            slug: cleanSlug,
+            slug: normalized,
             name,
             specialty: readStringField(
               d,
@@ -157,7 +157,7 @@ function DoctorsDirectoryContent() {
               ['experience', 'experienceText', 'yearsOfExperience'],
               'Experienced Clinician'
             ),
-            photo: resolveDoctorPhoto(d, cleanSlug),
+            photo: resolveDoctorPhoto(d, normalized, name),
           };
         })
       : [];

@@ -28,7 +28,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Hindi', 'Malayalam', 'Tamil', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr.%20Sneha%20Beegum(GP%20Dentist).png',
+    image: '/Dr. Sneha Beegum(GP Dentist).png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'Teeth Whitening',
@@ -54,7 +54,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['Malayalam', 'English', 'Hindi', 'Tamil', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr.%20Aiswarya%20Shajeev(GP%20Dentist).png',
+    image: '/Dr. Aiswarya Shajeev(GP Dentist).png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'Comprehensive Oral Examination',
@@ -113,7 +113,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Urdu', 'Hindi', 'Arabic'],
     awards: [],
-    image: '/Dr.%20Jibran(GP%20Dentist).png',
+    image: '/Dr. Jibran(GP Dentist).png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'General Dentistry',
@@ -144,7 +144,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Hindi', 'Malayalam', 'Tamil', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr.%20Shameena%20Zahid(GP%20Dentist).png',
+    image: '/Dr. Shameena Zahid(GP Dentist).png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'Dental Check-Up and Oral Examination',
@@ -176,7 +176,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Hindi', 'Malayalam', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr.%20Thasneem(Orthodontist).png',
+    image: '/Dr. Thasneem(Orthodontist).png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'Metal Braces',
@@ -205,7 +205,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Hindi', 'Urdu', 'Arabic'],
     awards: [],
-    image: '/Dr.%20Shamsunnisa%20Hasham(Hijama).png',
+    image: '/Dr. Shamsunnisa Hasham(Hijama).png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'Wet Cupping (Hijama)',
@@ -229,7 +229,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Arabic', 'Hindi'],
     awards: [],
-    image: '/Dr.%20Amna%20Habib%20Hassan-GP%20Doctor.png',
+    image: '/Dr. Amna Habib Hassan-GP Doctor.png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'General Medical Consultation',
@@ -253,7 +253,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Hindi', 'Urdu', 'Arabic (Basic)'],
     awards: [],
-    image: '/Dr.%20Heena%20Kauser%20Mohammed-GP%20Doctor.png',
+    image: '/Dr. Heena Kauser Mohammed-GP Doctor.png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'Primary Healthcare',
@@ -276,7 +276,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Hindi', 'Tamil', 'Malayalam'],
     awards: [],
-    image: '/Dr.%20Iffath-GP%20Doctor.png',
+    image: '/Dr. Iffath-GP Doctor.png',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'Outpatient Care',
@@ -299,7 +299,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Hindi'],
     awards: [],
-    image: '/Vandana.webp',
+    image: '/vandana.webp',
     availability: 'Sat – Thu, 9:00 AM – 9:00 PM',
     conditions: [
       'Gynaecology Consultation',

@@ -14,11 +14,11 @@ import {
 import { doctors } from '@/lib/doctors';
 import { getPhoneHref, getWhatsAppHref, siteConfig } from '@/lib/site';
 import { absoluteUrl, breadcrumbSchema, serializeJsonLd } from '@/lib/schema';
-import { DoctorPortraitBox } from './doctor-portrait-box';
 
-export interface DoctorProfile {
+interface DoctorProfileData {
   slug: string;
   name: string;
+  title: string;
   specialty: string;
   qualification: string;
   experience: string;
@@ -28,65 +28,7 @@ export interface DoctorProfile {
   treatments: string[];
 }
 
-const PHOTO_BY_KEY: Record<string, string> = {
-  'aiswarya-shajeev': '/Dr. Aiswarya Shajeev(GP Dentist).png',
-  'sheha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
-  'sneha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
-  'asna-haroon': '/Dr.asna-haroon-gp-dentist.png',
-  'jibran': '/Dr. Jibran(GP Dentist).png',
-  'shameena-zahid': '/Dr. Shameena Zahid(GP Dentist).png',
-  'sharmeen-ishaque': '/Dr. Sharmeen Ishaque(GP Dentist).png',
-  'thasneem': '/Dr. Thasneem(Orthodontist).png',
-  'shamsunnisa-hasham': '/Dr. Shamsunnisa Hasham(Hijama).png',
-  'amna-habib-hassan': '/Dr. Amna Habib Hassan-GP Doctor.png',
-  'heena-kauser-mohammed': '/Dr. Heena Kauser Mohammed-GP Doctor.png',
-  'iffath': '/Dr. Iffath-GP Doctor.png',
-};
-
-const MANHA_DOCTORS: Record<string, DoctorProfile> = {
-  'sheha-beegum': {
-    slug: 'sheha-beegum',
-    name: 'Dr. Sheha Beegum',
-    specialty: 'General Practitioner Dentist',
-    qualification: 'BDS • 8+ Years Clinical Experience',
-    experience: '8+ Years Experience',
-    locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
-    languages: 'English, Malayalam, Hindi',
-    photo: '/Dr. Sneha Beegum(GP Dentist).png',
-    treatments: [
-      'Tooth-Colored Composite Fillings',
-      'Root Canal Treatment & Endodontics',
-      'Dental Crowns & Bridges',
-      'Scaling, Polishing & Gum Therapy',
-      'Gentle Tooth Extractions',
-      'Pediatric & Preventive Dental Care',
-      'Smile Aesthetics & Whitening Guidance',
-      'Emergency Dental Pain Relief',
-    ],
-  },
-  'aiswarya-shajeev': {
-    slug: 'aiswarya-shajeev',
-    name: 'Dr. Aiswarya Shajeev',
-    specialty: 'General Dentist',
-    qualification: 'BDS • 8+ Years Clinical Experience',
-    experience: '8+ Years Experience',
-    locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
-    languages: 'English, Malayalam, Hindi',
-    photo: '/Dr. Aiswarya Shajeev(GP Dentist).png',
-    treatments: [
-      'Comprehensive Oral Examinations',
-      'Aesthetic Restorations & Veneers',
-      'Restorative Fillings & Sealants',
-      'Periodontal Maintenance & Hygiene',
-      'Restorative Crown & Bridge Care',
-      'Preventive Checkups for Families',
-      'Tooth Sensitivity Management',
-      'Post-Treatment Oral Care Guidance',
-    ],
-  },
-};
-
-function cleanDoctorSlug(raw: string): string {
+function cleanSlug(raw: string): string {
   return decodeURIComponent(raw || '')
     .toLowerCase()
     .trim()
@@ -96,110 +38,92 @@ function cleanDoctorSlug(raw: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function readString(item: unknown, keys: string[]): string | undefined {
-  if (!item || typeof item !== 'object') return undefined;
-  const record = item as Record<string, unknown>;
-  for (const key of keys) {
-    const val = record[key];
-    if (typeof val === 'string' && val.trim().length > 0) {
-      return val.trim();
-    }
+function toSafeImageSrc(rawPath: string): string {
+  if (!rawPath) return '';
+  try {
+    const decoded = decodeURIComponent(rawPath);
+    return encodeURI(decoded.startsWith('/') ? decoded : `/${decoded}`);
+  } catch {
+    return encodeURI(rawPath.startsWith('/') ? rawPath : `/${rawPath}`);
   }
-  return undefined;
 }
 
-function readStringArray(item: unknown, keys: string[]): string[] | undefined {
-  if (!item || typeof item !== 'object') return undefined;
-  const record = item as Record<string, unknown>;
-  for (const key of keys) {
-    const val = record[key];
-    if (Array.isArray(val)) {
-      const items = val
-        .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
-        .map((entry) => entry.trim());
-      if (items.length > 0) return items;
-    }
+function formatDisplayName(rawName: string, slug: string): string {
+  const trimmed = (rawName || '').trim();
+  if (trimmed) {
+    return /^dr\.?\s+/i.test(trimmed) ? trimmed : `Dr. ${trimmed}`;
   }
-  return undefined;
+  if (slug) {
+    return `Dr. ${slug
+      .split('-')
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ')}`;
+  }
+  return 'Dr. Specialist';
 }
 
-function resolvePhotoForDoctor(found: unknown, slug: string, name: string, fallback = ''): string {
-  const nameKey = cleanDoctorSlug(name);
-  if (PHOTO_BY_KEY[slug]) return PHOTO_BY_KEY[slug];
-  if (PHOTO_BY_KEY[nameKey]) return PHOTO_BY_KEY[nameKey];
+function getDoctorProfile(rawSlug: string): DoctorProfileData {
+  const targetSlug = cleanSlug(rawSlug);
 
-  const explicitPhoto = readString(found, ['photo', 'image', 'avatar', 'portrait']);
-  if (explicitPhoto) {
-    return explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
-  }
-  return fallback;
-}
+  const matched = Array.isArray(doctors)
+    ? doctors.find((doc) => {
+        const docSlugClean = cleanSlug(doc.slug || '');
+        const docNameClean = cleanSlug(doc.name || '');
+        return (
+          doc.slug === rawSlug ||
+          docSlugClean === targetSlug ||
+          docNameClean === targetSlug
+        );
+      })
+    : undefined;
 
-function getDoctor(rawSlug: string): DoctorProfile {
-  const slug = cleanDoctorSlug(rawSlug);
+  if (matched) {
+    const firstEdu = Array.isArray(matched.education) ? matched.education[0] : undefined;
+    const degreeText = firstEdu?.degree ? `${firstEdu.degree} • ` : '';
+    const expText =
+      typeof matched.experience === 'number' && matched.experience > 0
+        ? `${matched.experience}+ Years Clinical Experience`
+        : 'Experienced Clinician';
 
-  if (Array.isArray(doctors)) {
-    const found = doctors.find((d) => {
-      const dSlug = cleanDoctorSlug(readString(d, ['slug', 'id']) || '');
-      const nSlug = cleanDoctorSlug(readString(d, ['name', 'fullName']) || '');
-      return dSlug === slug || nSlug === slug;
-    });
+    const langs =
+      Array.isArray(matched.languages) && matched.languages.length > 0
+        ? matched.languages.join(', ')
+        : 'English, Arabic';
 
-    if (found) {
-      const preset = MANHA_DOCTORS[slug];
-      const name = readString(found, ['name', 'fullName']) || preset?.name || 'Specialist';
-      const langArray = readStringArray(found, ['languages']);
-      const treatmentArray = readStringArray(found, ['services', 'treatments']);
-
-      return {
-        slug: cleanDoctorSlug(readString(found, ['slug', 'id']) || name) || slug,
-        name,
-        specialty:
-          readString(found, ['specialty', 'specialization', 'role', 'department']) ||
-          preset?.specialty ||
-          'Clinical Specialist',
-        qualification:
-          readString(found, ['qualification', 'qualifications', 'degree', 'credentials']) ||
-          preset?.qualification ||
-          'Licensed Specialist',
-        experience:
-          readString(found, ['experience', 'experienceText', 'yearsOfExperience']) ||
-          preset?.experience ||
-          'Experienced Clinician',
-        locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
-        languages:
-          (langArray && langArray.join(', ')) || preset?.languages || 'English, Arabic',
-        photo: resolvePhotoForDoctor(found, slug, name, preset?.photo || ''),
-        treatments:
-          treatmentArray ||
-          preset?.treatments || [
+    const items =
+      Array.isArray(matched.conditions) && matched.conditions.length > 0
+        ? matched.conditions
+        : [
             'Clinical Consultation & Diagnosis',
             'Personalized Treatment Planning',
             'Follow-Up & Preventive Care',
-          ],
-      };
-    }
+          ];
+
+    return {
+      slug: matched.slug || targetSlug,
+      name: formatDisplayName(matched.name, targetSlug),
+      title: matched.title || 'Specialist',
+      specialty: matched.specialty || matched.title || 'Clinical Specialist',
+      qualification: `${degreeText}${expText}`,
+      experience: expText,
+      locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
+      languages: langs,
+      photo: toSafeImageSrc(matched.image || ''),
+      treatments: items,
+    };
   }
 
-  const preset = MANHA_DOCTORS[slug];
-  if (preset) return preset;
-
-  const formattedName = slug
-    ? `Dr. ${slug
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ')}`
-    : 'Specialist';
-
   return {
-    slug: slug || 'specialist',
-    name: formattedName,
+    slug: targetSlug || 'specialist',
+    name: formatDisplayName('', targetSlug),
+    title: 'Specialist',
     specialty: 'Clinical Specialist',
     qualification: 'Licensed Clinician',
     experience: 'Experienced Clinician',
     locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
     languages: 'English, Arabic',
-    photo: PHOTO_BY_KEY[slug] || '',
+    photo: '',
     treatments: [
       'Clinical Consultation & Diagnosis',
       'Personalized Treatment Planning',
@@ -214,7 +138,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const doc = getDoctor(slug);
+  const doc = getDoctorProfile(slug);
 
   return {
     title: `${doc.name} — ${doc.specialty} | ${siteConfig.name}`,
@@ -231,20 +155,19 @@ export default async function DoctorProfilePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const doc = getDoctor(slug);
+  const doc = getDoctorProfile(slug);
 
   const phoneHref = getPhoneHref(siteConfig.phone);
   const whatsappHref = getWhatsAppHref(
     `Hello ${siteConfig.name}, I would like to book an appointment with ${doc.name}.`
   );
-  const photoSrc = doc.photo ? encodeURI(doc.photo) : '';
 
   const physicianSchema = {
     '@context': 'https://schema.org',
     '@type': 'Physician',
     name: doc.name,
     medicalSpecialty: doc.specialty,
-    ...(photoSrc ? { image: absoluteUrl(photoSrc) } : {}),
+    ...(doc.photo ? { image: absoluteUrl(doc.photo) } : {}),
     url: absoluteUrl(`/doctors/${doc.slug}`),
     worksFor: {
       '@type': 'MedicalClinic',
@@ -274,12 +197,22 @@ export default async function DoctorProfilePage({
         <div className="container-wide">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-4">
-              <DoctorPortraitBox
-                name={doc.name}
-                photoSrc={photoSrc}
-                clinicName={siteConfig.name}
-                locationLabel={doc.locationLabel}
-              />
+              <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-xl border border-[#0F2342]/10 bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50 shadow-xs">
+                {doc.photo ? (
+                  <img
+                    src={doc.photo}
+                    alt={doc.name}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
+                    <p className="text-xs font-bold tracking-widest text-[#0F2342] uppercase">
+                      {siteConfig.name}
+                    </p>
+                    <p className="mt-1 text-xs text-[#475569]">{doc.locationLabel}</p>
+                  </div>
+                )}
+              </div>
 
               <div className="mt-4 flex items-center justify-center gap-2.5">
                 <Link
