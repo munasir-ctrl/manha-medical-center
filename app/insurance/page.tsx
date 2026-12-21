@@ -9,12 +9,12 @@ import { breadcrumbSchema, serializeJsonLd } from '@/lib/schema';
 export const metadata: Metadata = {
   title: 'Insurance Partners & Direct Billing Coverage',
   description:
-    'Check insurance coverage, direct billing, and pre-authorization requirements at Manha Medical Center (formerly Wellcare Medical Center) in Commercial Muwailah, Sharjah.',
+    'Check insurance coverage, direct billing, and pre-authorization requirements at Manha by Well Care Medical Center LLC in Commercial Muwailah, Sharjah.',
   alternates: { canonical: '/insurance' },
   openGraph: {
-    title: 'Insurance Partners & Coverage | Manha Medical Center Sharjah',
+    title: 'Insurance Partners & Coverage | Manha by Well Care Medical Center LLC',
     description:
-      'Direct insurance billing, TPA support, and claim checklist at Manha Medical Center in Commercial Muwailah, Sharjah.',
+      'Direct insurance billing, TPA support, and claim checklist at Manha by Well Care Medical Center LLC in Commercial Muwailah, Sharjah.',
     url: '/insurance',
     type: 'website',
   },
@@ -40,7 +40,7 @@ export default function InsurancePage() {
           Insurance Partners &amp; Coverage
         </h1>
         <p className="mt-1.5 text-xs text-muted-foreground sm:text-sm">
-          {siteConfig.name} (formerly Wellcare Medical Center) &gt; Insurance
+          {siteConfig.name} &gt; Insurance
         </p>
 
         <div className="mt-6 space-y-6 text-sm leading-relaxed text-foreground/90 sm:mt-8 sm:space-y-8 sm:text-base">

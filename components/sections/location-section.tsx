@@ -113,7 +113,7 @@ export function LocationSection() {
             className="shadow-card relative overflow-hidden rounded-2xl border border-border sm:rounded-3xl"
           >
             <iframe
-              title="Manha Medical Center location map"
+              title="Manha by Well Care Medical Center LLC location map"
               src={mapUrl}
               className="h-[260px] w-full sm:h-[360px] lg:h-[500px]"
               style={{ border: 0 }}

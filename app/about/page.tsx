@@ -6,9 +6,9 @@ import { breadcrumbSchema } from '@/lib/schema';
 import { Award, HeartPulse, Users, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'About Manha Medical Center',
+  title: 'About Manha by Well Care Medical Center LLC',
   description:
-    'Learn about Manha Medical Center — a multidisciplinary medical clinic in Commercial Muwailah, Sharjah, UAE, serving families with compassionate, patient-centered care.',
+    'Learn about Manha by Well Care Medical Center LLC — a multidisciplinary medical clinic in Commercial Muwailah, Sharjah, UAE, serving families with compassionate, patient-centered care.',
   alternates: { canonical: '/about' },
 };
 
@@ -62,7 +62,7 @@ export default function AboutPage() {
               Our Story &amp; Heritage
             </span>
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground text-balance sm:text-5xl">
-              About <span className="text-gradient">Manha Medical Center</span>
+              About <span className="text-gradient">Manha by Well Care Medical Center LLC</span>
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground text-pretty sm:mt-4 sm:text-xl">
               {siteConfig.tagline}
@@ -73,7 +73,7 @@ export default function AboutPage() {
           <div className="card-hover glass relative mb-8 aspect-[4/3] overflow-hidden rounded-2xl p-1.5 shadow-xl sm:mb-12 sm:aspect-[16/9] sm:rounded-3xl sm:p-2 sm:shadow-2xl">
             <img
               src="/manha-hero.jpg"
-              alt="Manha Medical Center interior in Sharjah"
+              alt="Manha by Well Care Medical Center LLC interior in Sharjah"
               className="h-full w-full rounded-xl object-cover sm:rounded-2xl"
             />
           </div>
@@ -81,9 +81,9 @@ export default function AboutPage() {
           {/* Main Content Paragraphs */}
           <div className="glass mb-8 space-y-4 rounded-2xl border border-border/80 p-5 text-sm leading-relaxed text-muted-foreground shadow-lg text-pretty sm:mb-12 sm:space-y-6 sm:rounded-3xl sm:p-12 sm:text-lg sm:shadow-xl">
             <p>
-              At {siteConfig.name} (formerly Wellcare Medical Center), compassionate care and
-              advanced medical expertise come together to provide you and your family with
-              exceptional healthcare services in Commercial Muwailah, Sharjah.
+              At {siteConfig.name}, compassionate care and advanced medical expertise come together
+              to provide you and your family with exceptional healthcare services in Commercial
+              Muwailah, Sharjah.
             </p>
             <p>
               Our dedicated team of skilled physicians, nurses, and support staff brings extensive

@@ -194,7 +194,7 @@ export function Hero() {
           <div className="relative aspect-[4/4.3] overflow-hidden rounded-2xl border border-border/40 shadow-xl sm:aspect-[4/5] sm:rounded-3xl sm:shadow-2xl">
             <img
               src="https://images.pexels.com/photos/4173251/pexels-photo-4173251.jpeg?auto=compress&cs=tinysrgb&w=900"
-              alt="Doctor consulting with a patient at Manha Medical Center"
+              alt="Doctor consulting with a patient at Manha by Well Care Medical Center LLC"
               className="h-full w-full transform object-cover object-top transition-transform duration-700 hover:scale-105"
               fetchPriority="high"
             />

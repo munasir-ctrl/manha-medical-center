@@ -1,12 +1,14 @@
 export const siteConfig = {
-  name: 'Manha Medical Center',
+  name: 'Manha by Well Care Medical Center LLC',
   shortName: 'Manha Medical',
   tagline: 'Compassionate Care. World-Class Medicine.',
   // Keep description under 160 characters for optimal meta-tag performance
   description:
-    'Manha Medical Center in Sharjah, UAE — a multidisciplinary clinic in Commercial Muwailah offering family medicine, pediatrics, dental, and specialty care.',
+    'Manha by Well Care Medical Center LLC in Sharjah, UAE — a clinic in Commercial Muwailah offering family medicine, pediatrics, dental, and specialty care.',
   url: 'https://manhamedical.ae',
   alternateNames: [
+    'Manha by Wellcare Medical Center LLC',
+    'Manha Medical Center',
     'Manha Medical Center Sharjah',
     'Wellcare Medical Center',
     'Wellcare Medical Center Sharjah',
@@ -47,8 +49,9 @@ export const siteConfig = {
     closes: '22:30',
   },
   social: {
-    instagram: 'https://instagram.com/manhamedical',
-    facebook: 'https://facebook.com/manhamedical',
+    instagram: 'https://www.instagram.com/manha_by_wellcaremedicalcenter/',
+    facebook: 'https://www.facebook.com/p/Manha-by-Wellcare-Medical-Center-61568584760799/',
+    tiktok: 'https://www.tiktok.com/@manha_medical_center',
     twitter: 'https://twitter.com/manhamedical',
     youtube: 'https://youtube.com/@manhamedical',
     linkedin: 'https://linkedin.com/company/manhamedical',

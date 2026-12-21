@@ -63,11 +63,18 @@ export function organizationSchema() {
         '@id': `${clinicUrl}#clinic`,
         name: siteConfig.name,
         alternateName: [
+          'Manha by Wellcare Medical Center LLC',
+          'Manha Medical Center',
           'Manha Medical Center Sharjah',
           'Wellcare Medical Center',
           'Wellcare Medical Center Sharjah',
         ],
         url: clinicUrl,
+        sameAs: [
+          siteConfig.social.instagram,
+          siteConfig.social.facebook,
+          siteConfig.social.tiktok,
+        ],
         telephone: siteConfig.phone,
         email: siteConfig.email,
         description: siteConfig.description,
@@ -98,7 +105,7 @@ export function organizationSchema() {
           { '@type': 'Place', name: `${siteConfig.address.area}, ${siteConfig.address.city}` },
           { '@type': 'Country', name: siteConfig.address.country },
         ],
-        hasMap: 'https://maps.google.com/?q=Manha+Medical+Center+Muwailah+Sharjah',
+        hasMap: 'https://maps.google.com/?q=Manha+by+Well+Care+Medical+Center+LLC+Muwailah+Sharjah',
         openingHoursSpecification: [
           {
             '@type': 'OpeningHoursSpecification',

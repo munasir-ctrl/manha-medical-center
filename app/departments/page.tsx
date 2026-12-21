@@ -29,7 +29,7 @@ import { breadcrumbSchema } from '@/lib/schema';
 export const metadata: Metadata = {
   title: 'Departments & Specialties',
   description:
-    'Explore our 20+ medical departments at Manha Medical Center in Sharjah — family medicine, pediatrics, dentistry, women’s health, orthopedics, and more.',
+    'Explore our 20+ medical departments at Manha by Well Care Medical Center LLC in Sharjah — family medicine, pediatrics, dentistry, women’s health, orthopedics, and more.',
   alternates: { canonical: '/departments' },
 };
 

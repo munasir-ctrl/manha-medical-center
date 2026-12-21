@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from 'lucide-react';
 
 const faqs = [
-  { q: 'How do I book an appointment at Manha Medical Center?', a: 'You can book online through our website, call us directly, or message us on WhatsApp. Online booking takes under 60 seconds and confirms your appointment instantly.' },
+  { q: 'How do I book an appointment at Manha by Well Care Medical Center LLC?', a: 'You can book online through our website, call us directly, or message us on WhatsApp. Online booking takes under 60 seconds and confirms your appointment instantly.' },
   { q: 'Which insurance providers do you accept?', a: 'We are in-network with over 30 major UAE insurers including Daman, Nextcare, ADNIC, AXA Gulf, MetLife, and Oman Insurance. You can verify your coverage online or by calling us.' },
   { q: 'Do you offer pediatric care for newborns?', a: 'Yes. Our pediatrics department provides complete care from birth, including newborn screening, vaccinations following the UAE schedule, and developmental monitoring.' },
   { q: 'What are your opening hours?', a: 'We are open Saturday through Thursday from 9:00 AM to 10:30 PM, and Friday from 9:00 AM to 11:00 PM. Emergency support is available by phone 24/7.' },
@@ -32,7 +32,7 @@ export function FaqSection() {
               Questions? We have answers.
             </h2>
             <p className="mt-4 text-muted-foreground text-pretty">
-              Everything you need to know about visiting Manha Medical Center. Cannot find what you are looking for?
+              Everything you need to know about visiting Manha by Well Care Medical Center LLC. Cannot find what you are looking for?
             </p>
             <Button asChild className="mt-6">
               <Link href="/contact" className="flex items-center gap-2">

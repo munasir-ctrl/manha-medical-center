@@ -11,20 +11,20 @@ import { Sparkles, Clock, Calendar, MapPin } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'Health Blog — Expert Medical Insights',
   description:
-    'Medically reviewed health articles from Manha Medical Center specialists in Commercial Muwailah, Sharjah. Topics include dental care, pediatrics, women’s health, lab checkups, and Hijama wellness.',
+    'Medically reviewed health articles from Manha by Well Care Medical Center LLC specialists in Commercial Muwailah, Sharjah. Topics include dental care, pediatrics, women’s health, lab checkups, and Hijama wellness.',
   alternates: { canonical: '/blog' },
   openGraph: {
-    title: 'Health Blog — Expert Medical Insights | Manha Medical Center',
+    title: 'Health Blog — Expert Medical Insights | Manha by Well Care Medical Center LLC',
     description:
-      'Medically reviewed health articles from Manha Medical Center specialists covering family health, pediatrics, dental care, and wellness in Sharjah.',
+      'Medically reviewed health articles from Manha by Well Care Medical Center LLC specialists covering family health, pediatrics, dental care, and wellness in Sharjah.',
     url: '/blog',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Health Blog — Expert Medical Insights | Manha Medical Center',
+    title: 'Health Blog — Expert Medical Insights | Manha by Well Care Medical Center LLC',
     description:
-      'Medically reviewed health articles from Manha Medical Center specialists in Sharjah.',
+      'Medically reviewed health articles from Manha by Well Care Medical Center LLC specialists in Sharjah.',
   },
 };
 
@@ -42,7 +42,7 @@ export default function BlogPage() {
     '@type': 'CollectionPage',
     name: `Health Blog — Expert Medical Insights | ${siteConfig.name}`,
     description:
-      'Medically reviewed health articles from Manha Medical Center specialists in Commercial Muwailah, Sharjah, UAE.',
+      'Medically reviewed health articles from Manha by Well Care Medical Center LLC specialists in Commercial Muwailah, Sharjah, UAE.',
     url: absoluteUrl('/blog'),
     about: {
       '@id': `${absoluteUrl('/')}#clinic`,

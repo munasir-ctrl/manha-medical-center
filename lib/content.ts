@@ -300,7 +300,7 @@ export const healthPackages: HealthPackage[] = [
 export const testimonials = [
   {
     name: "Fatima Al Ali",
-    comment: "Exceptional care and very professional doctors at Manha Medical Center. Highly recommended!",
+    comment: "Exceptional care and very professional doctors at Manha by Well Care Medical Center LLC. Highly recommended!",
     rating: 5,
     department: "General Medicine"
   },

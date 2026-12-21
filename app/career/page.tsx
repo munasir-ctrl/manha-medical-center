@@ -39,7 +39,7 @@ export default function CareerPage() {
       <div className="bg-gradient-to-r from-blue-600 to-sky-600 text-white py-16 px-4">
         <div className="container mx-auto max-w-4xl text-center">
           <p className="text-sm uppercase tracking-wider text-sky-100 mb-2">
-            Manha Medical Center &gt; Careers
+            Manha by Well Care Medical Center LLC &gt; Careers
           </p>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Join Our Healthcare Family
@@ -56,7 +56,7 @@ export default function CareerPage() {
         <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 mb-12">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Why Work With Us?</h2>
           <p className="text-gray-700 leading-relaxed mb-6">
-            At Manha Medical Center, every team member plays a vital role in ensuring our patients receive respectful, top-tier medical attention. We foster a collaborative, professional, and supportive work environment that encourages growth and excellence.
+            At Manha by Well Care Medical Center LLC, every team member plays a vital role in ensuring our patients receive respectful, top-tier medical attention. We foster a collaborative, professional, and supportive work environment that encourages growth and excellence.
           </p>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="p-4 bg-sky-50/50 rounded-xl border border-sky-100">

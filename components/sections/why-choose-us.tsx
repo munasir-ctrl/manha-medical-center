@@ -46,13 +46,13 @@ export function WhyChooseUs() {
       <div className="container-wide">
         <div className="mx-auto max-w-2xl text-center">
           <span className="text-xs font-semibold uppercase tracking-wider text-primary sm:text-sm">
-            Why Manha
+            Why Manha by Well Care Medical Center LLC
           </span>
           <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-balance sm:mt-2 sm:text-3xl md:text-4xl">
             The difference is in the details
           </h2>
           <p className="mt-2.5 text-sm text-muted-foreground text-pretty sm:mt-4 sm:text-base">
-            We have built Manha Medical Center around one principle: healthcare should feel as good as
+            We have built Manha by Well Care Medical Center LLC around one principle: healthcare should feel as good as
             it is effective.
           </p>
         </div>
@@ -80,7 +80,7 @@ export function WhyChooseUs() {
         </div>
 
         <p className="mt-3 text-center text-[11px] font-medium text-muted-foreground sm:hidden">
-          Swipe sideways to explore why families choose Manha →
+          Swipe sideways to explore why families choose Manha by Well Care Medical Center LLC →
         </p>
       </div>
     </section>

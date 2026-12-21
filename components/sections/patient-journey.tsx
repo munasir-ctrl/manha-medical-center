@@ -38,7 +38,7 @@ export function PatientJourney() {
             Your Journey
           </span>
           <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-balance sm:mt-2 sm:text-3xl md:text-4xl">
-            How patient care works at Manha
+            How patient care works at Manha by Well Care Medical Center LLC
           </h2>
           <p className="mt-2.5 text-sm text-muted-foreground text-pretty sm:mt-4 sm:text-base">
             We&apos;ve designed every step to be simple, comfortable, and centered around you.

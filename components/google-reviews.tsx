@@ -43,7 +43,7 @@ export function GoogleReviews() {
             Trusted by our patients on Google
           </h2>
           <p className="mt-2 text-sm sm:text-base text-muted-foreground text-pretty">
-            Read real 5-star experiences shared by patients who visited Manha Medical Center.
+            Read real 5-star experiences shared by patients who visited Manha by Well Care Medical Center LLC.
           </p>
         </div>
 

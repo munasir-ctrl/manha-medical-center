@@ -25,8 +25,10 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description:
-    'Manha Medical Center (formerly Wellcare Medical Center) in Commercial Muwailah, Sharjah, UAE. Multi-specialty clinic for family medicine, pediatrics, gynecology, general dentistry, orthodontics, laboratory, and Hijama therapy.',
+    'Manha by Well Care Medical Center LLC in Commercial Muwailah, Sharjah, UAE. Multi-specialty clinic for family medicine, pediatrics, gynecology, general dentistry, orthodontics, laboratory, and Hijama therapy.',
   keywords: [
+    'Manha by Well Care Medical Center LLC',
+    'Manha by Wellcare Medical Center Sharjah',
     'Manha Medical Center Sharjah',
     'Wellcare Medical Center Sharjah',
     'medical clinic in Commercial Muwailah Sharjah',
@@ -67,13 +69,13 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: `${siteConfig.name} | ${siteConfig.tagline}`,
     description:
-      'Manha Medical Center (formerly Wellcare Medical Center) — Multi-specialty family medicine, pediatrics, gynecology, dental, orthodontic, lab, and Hijama care in Commercial Muwailah, Sharjah.',
+      'Manha by Well Care Medical Center LLC — Multi-specialty family medicine, pediatrics, gynecology, dental, orthodontic, lab, and Hijama care in Commercial Muwailah, Sharjah.',
     images: [
       {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Manha Medical Center in Commercial Muwailah, Sharjah, UAE',
+        alt: 'Manha by Well Care Medical Center LLC in Commercial Muwailah, Sharjah, UAE',
       },
     ],
   },
@@ -81,7 +83,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${siteConfig.name} | ${siteConfig.tagline}`,
     description:
-      'Multi-specialty healthcare at Manha Medical Center (formerly Wellcare Medical Center) in Commercial Muwailah, Sharjah.',
+      'Multi-specialty healthcare at Manha by Well Care Medical Center LLC in Commercial Muwailah, Sharjah.',
     images: ['/og-image.jpg'],
   },
   icons: {

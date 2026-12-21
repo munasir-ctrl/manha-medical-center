@@ -5,12 +5,12 @@ export default function PrivacyPolicyPage() {
     <main className="container mx-auto px-4 py-12 max-w-4xl">
       <h1 className="text-3xl font-bold mb-6">Privacy Policy</h1>
       <p className="text-sm text-gray-500 mb-6">
-        Wellcare Medical Center &gt; Privacy Policy
+        Manha by Well Care Medical Center LLC &gt; Privacy Policy
       </p>
       
       <div className="space-y-6 text-gray-700 leading-relaxed">
         <p>
-          Manha Medical Center is committed to protecting the privacy and security of your personal information. This Privacy Policy outlines how we collect, use, disclose, and protect your information in compliance with applicable laws, including the UAE Federal Law No. 45 of 2021 on the Protection of Personal Data.
+          Manha by Well Care Medical Center LLC is committed to protecting the privacy and security of your personal information. This Privacy Policy outlines how we collect, use, disclose, and protect your information in compliance with applicable laws, including the UAE Federal Law No. 45 of 2021 on the Protection of Personal Data.
         </p>
 
         <section>
@@ -80,7 +80,7 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-xl font-semibold mb-2">8. Contact Us</h2>
           <p>If you have any questions or concerns about this Privacy Policy or our data practices, please contact us at:</p>
           <div className="mt-2 not-italic">
-            <p className="font-semibold">Manha Medical Center</p>
+            <p className="font-semibold">Manha by Well Care Medical Center LLC</p>
             <p>Commerical Muwailah, Building #6, Ground Floor, near Med7 Pharmacy, Opposite Nesto Hypermarket, Sharjah</p>
             <p>Phone: +971 6 5791444</p>
             <p>Email: info@manhamc.ae</p>

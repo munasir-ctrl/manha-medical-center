@@ -5,7 +5,7 @@ import { siteConfig } from '@/lib/site';
 
 export function CtaBanner({
   title = 'Ready to take charge of your health?',
-  subtitle = 'Book your appointment with Manha Medical Center today.',
+  subtitle = 'Book your appointment with Manha by Well Care Medical Center LLC today.',
 }: {
   title?: string;
   subtitle?: string;

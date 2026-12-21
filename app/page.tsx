@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Phone,
   MessageCircle,
@@ -17,9 +18,13 @@ import {
   TestTube2,
   HeartPulse,
   Award,
+  UserCheck,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { getPhoneHref, getWhatsAppHref, siteConfig } from '@/lib/site';
 import { absoluteUrl, breadcrumbSchema, serializeJsonLd } from '@/lib/schema';
+import { doctors } from '@/lib/doctors';
 
 const SERVICES = [
   {
@@ -60,21 +65,6 @@ const SERVICES = [
   },
 ];
 
-const DOCTORS = [
-  {
-    name: 'Dr. Sheha Beegum',
-    role: 'General Practitioner Dentist',
-    credentials: 'BDS • 8+ Years Clinical Experience',
-    slug: 'sheha-beegum',
-  },
-  {
-    name: 'Dr. Aiswarya Shajeev',
-    role: 'General Dentist',
-    credentials: 'BDS • 8+ Years Clinical Experience',
-    slug: 'aiswarya-shajeev',
-  },
-];
-
 const INSURERS = [
   'Nextcare',
   'NAS',
@@ -93,11 +83,14 @@ export default function HomePage() {
   const [phone, setPhone] = useState('');
   const [department, setDepartment] = useState(SERVICES[0].title);
   const [sentNote, setSentNote] = useState('');
+  const [showAllHeroDoctors, setShowAllHeroDoctors] = useState(false);
 
   const phoneHref = getPhoneHref(siteConfig.phone);
   const directWhatsApp = getWhatsAppHref(
     `Hello ${siteConfig.name}, I would like to book an appointment.`
   );
+
+  const heroDoctors = showAllHeroDoctors ? doctors : doctors.slice(0, 6);
 
   const handleQuickBooking = (e: React.FormEvent) => {
     e.preventDefault();
@@ -200,6 +193,78 @@ export default function HomePage() {
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
                   <span>Open daily {siteConfig.time}</span>
+                </div>
+              </div>
+
+              {/* Welcoming Doctors Strip */}
+              <div className="mt-6 rounded-2xl border border-white/15 bg-white/[0.07] p-3.5 backdrop-blur-md sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold tracking-wider text-[#F3DFA2] uppercase">
+                    <UserCheck className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+                    <span>Welcoming You ({doctors.length} Specialists)</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllHeroDoctors((prev) => !prev)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-slate-200 transition-colors hover:text-white"
+                    >
+                      <span>{showAllHeroDoctors ? 'Show less' : `Show all ${doctors.length}`}</span>
+                      {showAllHeroDoctors ? (
+                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </button>
+                    <Link
+                      href="/doctors"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#7DD3FC] hover:underline"
+                    >
+                      <span>Directory</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {heroDoctors.map((doc) => {
+                    const displayName = `Dr. ${doc.name}`;
+                    const initials = doc.name
+                      .split(' ')
+                      .map((part) => part[0])
+                      .join('')
+                      .slice(0, 2);
+
+                    return (
+                      <Link
+                        key={doc.slug}
+                        href={`/doctors/${doc.slug}`}
+                        className="group flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#0B192E]/65 px-3 py-2 transition-all hover:border-[#7DD3FC]/50 hover:bg-[#0B192E]"
+                      >
+                        <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[#D4AF6A]/40 bg-[#D4AF6A]/15">
+                          {doc.image ? (
+                            <Image
+                              src={doc.image}
+                              alt={displayName}
+                              fill
+                              sizes="36px"
+                              className="object-cover object-top"
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center text-xs font-bold text-[#F3DFA2]">
+                              {initials}
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-white group-hover:text-[#7DD3FC]">
+                            {displayName}
+                          </p>
+                          <p className="truncate text-[11px] text-slate-300/85">{doc.title}</p>
+                        </div>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -370,15 +435,19 @@ export default function HomePage() {
               </h2>
 
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {DOCTORS.map((doc) => (
+                {doctors.slice(0, 4).map((doc) => (
                   <div
                     key={doc.slug}
                     className="flex flex-col justify-between rounded-2xl border border-[#0F2342]/10 bg-[#F8FAFC] p-5"
                   >
                     <div>
-                      <h3 className="font-display text-lg font-bold text-[#0F2342]">{doc.name}</h3>
-                      <p className="mt-0.5 text-xs font-semibold text-[#0284C7]">{doc.role}</p>
-                      <p className="mt-2 text-xs text-[#475569]">{doc.credentials}</p>
+                      <h3 className="font-display text-lg font-bold text-[#0F2342]">
+                        Dr. {doc.name}
+                      </h3>
+                      <p className="mt-0.5 text-xs font-semibold text-[#0284C7]">{doc.title}</p>
+                      <p className="mt-2 text-xs text-[#475569]">
+                        {doc.experience}+ Years Clinical Experience • {doc.specialty}
+                      </p>
                     </div>
                     <div className="mt-5 flex gap-2">
                       <Link
