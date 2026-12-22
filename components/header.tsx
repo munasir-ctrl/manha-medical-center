@@ -146,7 +146,7 @@ export function Header() {
           >
             <div className="relative h-10 w-36 shrink-0 sm:h-11 sm:w-44 lg:h-12 lg:w-52">
               <Image
-                src="/Logo.png"
+                src="/logo.png"
                 alt={`${siteConfig.name} Logo`}
                 fill
                 sizes="(max-width: 640px) 144px, (max-width: 1024px) 176px, 208px"
@@ -331,7 +331,7 @@ export function Header() {
                 >
                   <div className="relative h-9 w-36">
                     <Image
-                      src="/Logo.png"
+                      src="/logo.png"
                       alt={`${siteConfig.name} Logo`}
                       fill
                       sizes="144px"

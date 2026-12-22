@@ -55,7 +55,7 @@ export default function ContactPage() {
             {/* Logo Integration */}
             <div className="relative mb-5 flex h-[50px] w-[180px] items-center justify-center rounded-2xl bg-white/95 px-4 py-2 shadow-xl backdrop-blur-md sm:mb-6 sm:h-[55px] sm:w-[200px]">
               <Image
-                src="/Logo.png"
+                src="/logo.png"
                 alt={`${siteConfig.name} Logo`}
                 fill
                 priority

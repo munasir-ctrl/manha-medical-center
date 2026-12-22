@@ -90,7 +90,7 @@ export function Footer() {
             aria-label={`${siteConfig.name} home`}
           >
             <Image
-              src="/Logo.png"
+              src="/logo.png"
               alt={`${siteConfig.name} Logo`}
               fill
               sizes="160px"
