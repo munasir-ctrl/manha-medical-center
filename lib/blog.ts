@@ -56,7 +56,7 @@ export const articles: BlogArticle[] = [
     content: [
       {
         heading: 'The Ideal Age for a First Dental Visit',
-        body: 'Pediatric and dental guidelines recommend scheduling a child’s first dental visit by their first birthday or within six months of their first tooth appearing. Early visits help establish comfort, check early tooth eruption, and catch potential concerns early. At Manha Medical Center in Muwaileh, Sharjah, our dental team makes early check-ups gentle and welcoming.',
+        body: 'Pediatric and dental guidelines recommend scheduling a child’s first dental visit by their first birthday or within six months of their first tooth appearing. Early visits help establish comfort, check early tooth eruption, and catch potential concerns early. At Manha by Well Care Medical Center LLC in Muwaileh, Sharjah, our dental team makes early check-ups gentle and welcoming.',
       },
       {
         heading: 'What to Expect During the First Visit',
@@ -357,7 +357,7 @@ export const articles: BlogArticle[] = [
     faqs: [
       {
         q: 'Where can I see a GP doctor for flu or cough in Muwaileh, Sharjah?',
-        a: 'Manha Medical Center in Muwaileh, Sharjah offers general medicine consultations for fever, cough, flu symptoms, and seasonal allergies.',
+        a: 'Manha by Well Care Medical Center LLC in Muwaileh, Sharjah offers general medicine consultations for fever, cough, flu symptoms, and seasonal allergies.',
       },
       {
         q: 'How do I know if a cough is from allergies or a viral infection?',
@@ -401,7 +401,7 @@ export const articles: BlogArticle[] = [
     content: [
       {
         heading: 'What Is Hijama Cupping Therapy?',
-        body: 'Hijama (wet cupping therapy) is a traditional cupping practice performed using suction cups and sterile clinical hygiene standards. At Manha Medical Center in Sharjah, sessions are conducted in a clinical setting with medical screening prior to treatment.',
+        body: 'Hijama (wet cupping therapy) is a traditional cupping practice performed using suction cups and sterile clinical hygiene standards. At Manha by Well Care Medical Center LLC in Sharjah, sessions are conducted in a clinical setting with medical screening prior to treatment.',
       },
       {
         heading: 'Why Patients Book Hijama',
@@ -419,7 +419,7 @@ export const articles: BlogArticle[] = [
     faqs: [
       {
         q: 'Where can I book Hijama therapy in Sharjah?',
-        a: 'Manha Medical Center in Sharjah offers Hijama cupping therapy appointments following a clinical health check.',
+        a: 'Manha by Well Care Medical Center LLC in Sharjah offers Hijama cupping therapy appointments following a clinical health check.',
       },
       {
         q: 'Should I eat right before a Hijama session?',
