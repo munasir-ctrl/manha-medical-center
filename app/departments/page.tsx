@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ArrowRight,
+  ArrowUpRight,
+  MessageCircle,
+  Phone,
   Sparkles,
   Stethoscope,
   Smile,
@@ -21,16 +24,23 @@ import {
   Microscope,
   type LucideIcon,
 } from 'lucide-react';
+import { SmoothScroll } from '@/components/smooth-scroll';
 import { departments } from '@/lib/departments';
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { CtaBanner } from '@/components/cta-banner';
-import { breadcrumbSchema } from '@/lib/schema';
+import { getPhoneHref, getWhatsAppHref, siteConfig } from '@/lib/site';
+import { absoluteUrl, breadcrumbSchema, serializeJsonLd } from '@/lib/schema';
 
 export const metadata: Metadata = {
   title: 'Departments & Specialties',
   description:
-    'Explore our 20+ medical departments at Manha by Well Care Medical Center LLC in Sharjah — family medicine, pediatrics, dentistry, women’s health, orthopedics, and more.',
-  alternates: { canonical: '/departments' },
+    'Explore our medical and dental departments at Manha by Well Care Medical Center LLC in Commercial Muwailah, Sharjah — dentistry, orthodontics, diagnostic laboratory, Hijama therapy, general medicine, and more.',
+  alternates: { canonical: absoluteUrl('/departments') },
+  openGraph: {
+    title: 'Departments & Specialties | Manha by Well Care Medical Center LLC',
+    description:
+      'Medical, dental, orthodontic, laboratory, and Hijama departments in Commercial Muwailah, Sharjah.',
+    url: absoluteUrl('/departments'),
+    type: 'website',
+  },
 };
 
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -54,84 +64,140 @@ const ICON_MAP: Record<string, LucideIcon> = {
 };
 
 export default function DepartmentsPage() {
+  const breadcrumbItems = [
+    { name: 'Home', url: '/' },
+    { name: 'Departments', url: '/departments' },
+  ];
+
+  const phoneHref = getPhoneHref(siteConfig.phone);
+  const whatsappHref = getWhatsAppHref(
+    `Hello ${siteConfig.name}, I would like to inquire about your departments and book an appointment.`
+  );
+
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-background">
-      <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Departments', url: '/departments' }]} />
+    <SmoothScroll>
+      <div className="min-h-screen bg-white pb-20 text-[#0f2540] antialiased md:pb-0">
+        {/* Header */}
+        <section className="border-b border-[#dde9ef] bg-gradient-to-b from-[#f3f8fb] to-white">
+          <div className="container-wide py-12 sm:py-16">
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#5d738a]"
+            >
+              {breadcrumbItems.map((c, idx) => (
+                <span key={c.url} className="inline-flex items-center gap-2">
+                  {idx > 0 && <span>/</span>}
+                  {idx === breadcrumbItems.length - 1 ? (
+                    <span className="font-semibold text-[#0f366e]">{c.name}</span>
+                  ) : (
+                    <Link href={c.url} className="hover:text-[#008ca0]">
+                      {c.name}
+                    </Link>
+                  )}
+                </span>
+              ))}
+            </nav>
 
-      <section className="section-pad bg-radial-gradient relative">
-        {/* Background decorative grid */}
-        <div className="bg-grid-pattern/25 pointer-events-none absolute inset-0" aria-hidden="true" />
-
-        <div className="container-wide relative z-10">
-          {/* Header */}
-          <div className="mx-auto mb-9 max-w-3xl text-center sm:mb-16">
-            <span className="bg-primary-soft text-primary mb-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm sm:mb-4">
-              <Sparkles className="h-3.5 w-3.5" /> Our Specialties
-            </span>
-            <h1 className="font-display text-3xl font-extrabold leading-[1.15] tracking-tight text-foreground text-balance sm:text-5xl lg:text-6xl">
-              Comprehensive care across <span className="text-gradient">every specialty</span>
-            </h1>
-            <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground text-pretty sm:mt-5 sm:text-lg lg:text-xl">
-              Each department is staffed by board-certified specialists and equipped with advanced
-              technology to deliver world-class care.
-            </p>
+            <div className="max-w-3xl">
+              <p className="text-xs font-bold tracking-widest text-[#008ca0] uppercase">
+                Our Specialties • {siteConfig.address.area}, {siteConfig.address.city}
+              </p>
+              <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#0f366e] sm:text-5xl">
+                Departments &amp; Clinical Services
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#4f667d] sm:text-lg">
+                Each department at {siteConfig.name} is led by licensed specialists and equipped for
+                accurate diagnosis, calm care, and direct UAE insurance coordination.
+              </p>
+            </div>
           </div>
+        </section>
 
-          {/* Departments Grid */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
+        {/* Departments Grid */}
+        <main className="container-wide py-12 sm:py-16">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {departments.map((dept) => {
               const Icon = ICON_MAP[dept.icon] || Stethoscope;
               return (
                 <Link
                   key={dept.slug}
                   href={`/departments/${dept.slug}`}
-                  className="focus-ring group block h-full rounded-2xl sm:rounded-3xl"
+                  className="group block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2cc4d3]"
                 >
-                  <article className="card-hover glass relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/80 p-5 shadow-md transition-all duration-300 sm:rounded-3xl sm:p-8 sm:shadow-xl lg:p-10">
-                    <div
-                      className="pointer-events-none absolute right-0 top-0 hidden h-40 w-40 -translate-y-14 translate-x-14 rounded-full bg-primary/10 blur-xl transition-transform duration-700 group-hover:scale-150 sm:block"
-                      aria-hidden="true"
-                    />
-
-                    <div className="relative z-10">
-                      <div className="bg-primary-soft text-primary mb-4 flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground sm:mb-6 sm:h-16 sm:w-16 sm:rounded-2xl">
-                        <Icon className="h-6 w-6 sm:h-8 sm:w-8" />
+                  <article className="card-hover flex h-full flex-col justify-between rounded-2xl border border-[#dde9ef] bg-white p-6 transition-all sm:p-7">
+                    <div>
+                      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef9fb] text-[#008ca0] transition-colors group-hover:bg-[#0f366e] group-hover:text-white">
+                        <Icon className="h-6 w-6" aria-hidden="true" />
                       </div>
-                      <h2 className="font-display mb-2 text-lg font-bold text-foreground transition-colors group-hover:text-primary sm:mb-3 sm:text-2xl">
+                      <h2 className="font-display text-xl font-bold text-[#0f366e] transition-colors group-hover:text-[#008ca0]">
                         {dept.name}
                       </h2>
-                      <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-muted-foreground sm:mb-6 sm:text-base">
+                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#4f667d]">
                         {dept.description}
                       </p>
                     </div>
 
-                    <div className="relative z-10 flex min-h-[40px] items-center justify-between border-t border-border/60 pt-3.5 text-sm font-semibold text-primary sm:pt-5">
-                      <span>Learn more</span>
-                      <div className="bg-primary-soft/50 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform group-hover:translate-x-1">
-                        <ArrowRight className="h-4 w-4" />
-                      </div>
+                    <div className="mt-6 flex items-center justify-between border-t border-[#eef4f8] pt-4 text-sm font-semibold text-[#0f366e]">
+                      <span className="group-hover:text-[#008ca0]">Explore department</span>
+                      <ArrowUpRight
+                        className="h-4 w-4 text-[#008ca0] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
                     </div>
                   </article>
                 </Link>
               );
             })}
           </div>
-        </div>
-      </section>
+        </main>
 
-      <CtaBanner />
+        {/* Bottom CTA Band */}
+        <section className="border-t border-[#dde9ef] bg-[#0f366e] py-14 text-white">
+          <div className="container-wide flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">
+                Not sure which department to book?
+              </h2>
+              <p className="mt-2 text-sm text-slate-200">
+                Contact our reception desk and we will connect you with the right specialist. Open{' '}
+                {siteConfig.days}, {siteConfig.time}.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/book"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-[#0f366e] transition hover:bg-[#eef9fb]"
+              >
+                <span>Book Appointment</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#2cc4d3] px-5 text-sm font-semibold text-[#07162b] transition hover:bg-[#5cdce8]"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={phoneHref}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-semibold text-white hover:bg-white/10"
+              >
+                <Phone className="h-4 w-4 text-[#2cc4d3]" aria-hidden="true" />
+                <span className="tabular-nums">{siteConfig.phoneDisplay}</span>
+              </a>
+            </div>
+          </div>
+        </section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbSchema([
-              { name: 'Home', url: '/' },
-              { name: 'Departments', url: '/departments' },
-            ])
-          ),
-        }}
-      />
-    </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(breadcrumbSchema(breadcrumbItems)),
+          }}
+        />
+      </div>
+    </SmoothScroll>
   );
 }

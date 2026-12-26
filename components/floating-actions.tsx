@@ -31,7 +31,7 @@ export function FloatingActions() {
     <>
       {/* Top scroll progress indicator */}
       <motion.div
-        className="pointer-events-none fixed top-0 right-0 left-0 z-[45] h-0.5 origin-left bg-gradient-to-r from-[#0F2342] via-[#0284C7] to-[#D4AF6A] will-change-transform"
+        className="pointer-events-none fixed top-0 right-0 left-0 z-[45] h-0.5 origin-left bg-gradient-to-r from-[#0f366e] via-[#008ca0] to-[#2cc4d3] will-change-transform"
         style={{ scaleX: scrollYProgress }}
         aria-hidden="true"
       />
@@ -47,7 +47,7 @@ export function FloatingActions() {
             transition={{ duration: 0.15, ease: 'easeOut' }}
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="focus-ring fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex h-10 w-10 items-center justify-center rounded-full border border-[#0F2342]/15 bg-white text-[#0F2342] shadow-md transition-colors hover:bg-[#F8FAFC] active:scale-95 md:hidden"
+            className="focus-ring fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex h-10 w-10 items-center justify-center rounded-full border border-[#dde9ef] bg-white text-[#0f366e] shadow-md transition-colors hover:bg-[#f7fafc] active:scale-95 md:hidden"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
           </motion.button>
@@ -58,15 +58,15 @@ export function FloatingActions() {
       <div
         role="region"
         aria-label="Quick clinic actions"
-        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[#0F2342]/10 bg-white/95 px-3 pt-2.5 shadow-[0_-8px_24px_rgba(15,35,66,0.08)] backdrop-blur-md md:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[#dde9ef] bg-white/95 px-3 pt-2.5 shadow-[0_-8px_24px_rgba(15,54,110,0.08)] backdrop-blur-md md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
           <a
             href={phoneHref}
             aria-label="Call clinic"
-            className="focus-ring flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#0F2342]/15 bg-[#F8FAFC] px-3 text-xs font-semibold text-[#0F2342] shadow-2xs transition-colors hover:bg-[#F1F5F9] active:scale-[0.98]"
+            className="focus-ring flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#dde9ef] bg-[#f7fafc] px-3 text-xs font-semibold text-[#0f366e] shadow-2xs transition-colors hover:bg-[#eef9fb] active:scale-[0.98]"
           >
-            <Phone className="h-4 w-4 shrink-0 text-[#0284C7]" aria-hidden="true" />
+            <Phone className="h-4 w-4 shrink-0 text-[#008ca0]" aria-hidden="true" />
             <span>Call</span>
           </a>
 
@@ -75,7 +75,7 @@ export function FloatingActions() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
-            className="focus-ring flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0E8A5F] px-3 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#0B734F] active:scale-[0.98]"
+            className="focus-ring flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0e8a5f] px-3 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#0b734f] active:scale-[0.98]"
           >
             <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>WhatsApp</span>
@@ -84,9 +84,9 @@ export function FloatingActions() {
           <Link
             href="/book"
             aria-label="Book appointment"
-            className="focus-ring flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0F2342] px-3 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#1B3866] active:scale-[0.98]"
+            className="focus-ring flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#0f366e] px-3 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#17488e] active:scale-[0.98]"
           >
-            <Calendar className="h-4 w-4 shrink-0 text-[#7DD3FC]" aria-hidden="true" />
+            <Calendar className="h-4 w-4 shrink-0 text-[#2cc4d3]" aria-hidden="true" />
             <span>Book</span>
           </Link>
         </div>
@@ -103,7 +103,7 @@ export function FloatingActions() {
               exit={{ opacity: 0, scale: 0.85 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
               onClick={scrollToTop}
-              className="focus-ring flex h-11 w-11 items-center justify-center rounded-full border border-[#0F2342]/15 bg-white text-[#0F2342] shadow-lg transition-colors hover:bg-[#F8FAFC]"
+              className="focus-ring flex h-11 w-11 items-center justify-center rounded-full border border-[#dde9ef] bg-white text-[#0f366e] shadow-lg transition-colors hover:bg-[#f7fafc]"
               aria-label="Back to top"
             >
               <ArrowUp className="h-5 w-5" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function FloatingActions() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          className="focus-ring group relative flex h-14 w-14 items-center justify-center rounded-full bg-[#0E8A5F] text-white shadow-lg transition-transform duration-150 hover:scale-105 hover:bg-[#0B734F] will-change-transform"
+          className="focus-ring group relative flex h-14 w-14 items-center justify-center rounded-full bg-[#0e8a5f] text-white shadow-lg transition-transform duration-150 hover:scale-105 hover:bg-[#0b734f] will-change-transform"
         >
           <MessageCircle className="relative h-6 w-6" aria-hidden="true" />
         </a>
@@ -124,9 +124,9 @@ export function FloatingActions() {
         <a
           href={phoneHref}
           aria-label="Call now"
-          className="focus-ring flex h-14 w-14 items-center justify-center rounded-full bg-[#0F2342] text-white shadow-lg transition-transform duration-150 hover:scale-105 hover:bg-[#1B3866] will-change-transform"
+          className="focus-ring flex h-14 w-14 items-center justify-center rounded-full bg-[#0f366e] text-white shadow-lg transition-transform duration-150 hover:scale-105 hover:bg-[#17488e] will-change-transform"
         >
-          <Phone className="h-6 w-6 text-[#7DD3FC]" aria-hidden="true" />
+          <Phone className="h-6 w-6 text-[#2cc4d3]" aria-hidden="true" />
         </a>
       </div>
     </>

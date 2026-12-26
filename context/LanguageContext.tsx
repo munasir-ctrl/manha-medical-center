@@ -13,93 +13,152 @@ export type Language = 'en' | 'ar';
 
 const STORAGE_KEY = 'manha_lang';
 
-interface LanguageContextType {
-  lang: Language;
-  isRTL: boolean;
-  toggleLanguage: (newLang: Language) => void;
-  switchLanguage: () => void;
-  t: (key: string) => string;
-}
+const enTranslations = {
+  // Navigation & Common
+  home: 'Home',
+  departments: 'Departments',
+  doctors: 'Doctors',
+  healthPackages: 'Health Packages',
+  insurance: 'Insurance',
+  contact: 'Contact',
+  blog: 'Blog',
+  about: 'About Us',
+  careers: 'Careers',
+  faqs: 'FAQs',
+  emergency: 'Emergency',
+  bookAppointment: 'Book Appointment',
+  bookOnline: 'Book Online',
+  bookNow: 'Book Now',
+  call: 'Call',
+  callClinic: 'Call Clinic',
+  callClinicDirectly: 'Call Clinic Directly',
+  whatsapp: 'WhatsApp',
+  commercialMuwailah: 'Commercial Muwailah, Sharjah',
+  clinicLocationSummary: 'Building #6, Ground Floor, Near Med7 Pharmacy, Opposite Nesto Hypermarket',
+  openToday: 'Open Today',
+  search: 'Search',
+  close: 'Close',
+  learnMore: 'Learn More',
+  exploreDepartment: 'Explore Department',
+  viewAll: 'View All',
+  viewAllPackages: 'View All Packages',
+  backToAllArticles: 'Back to All Articles',
+  searchPlaceholder: 'Search doctors, dentistry, orthodontics, lab, or Hijama...',
 
-const translations: Record<Language, Record<string, string>> = {
-  en: {
-    // Navigation & Common
-    home: 'Home',
-    departments: 'Departments',
-    doctors: 'Doctors',
-    healthPackages: 'Health Packages',
-    insurance: 'Insurance',
-    contact: 'Contact',
-    blog: 'Blog',
-    about: 'About',
-    emergency: 'Emergency',
-    bookAppointment: 'Book Appointment',
-    call: 'Call',
-    callClinicDirectly: 'Call Clinic Directly',
-    commercialMuwailah: 'Commercial Muwailah, Sharjah',
-    openToday: 'Open Today',
-    searchPlaceholder: 'Search doctors, departments, conditions, articles...',
+  // Homepage Hero & Strip
+  careThatFeelsLike: 'Care That Feels Like',
+  heroSubtitle:
+    "Multidisciplinary medical, dental, orthodontic, diagnostic laboratory, and Hijama care in Commercial Muwailah, Sharjah.",
+  bookAppointmentNow: 'Book Appointment Now',
+  quickTriageAndServices: 'Quick Triage & Services',
+  meetOurSpecialists: 'Meet Our Clinical Specialists',
+  seeAll: 'See All',
+  generalMedicine: 'General Medicine',
+  generalDentistry: 'General Dentistry',
+  dentalCare: 'Dental Care',
+  laboratory: 'Diagnostic Laboratory',
+  orthodontics: 'Orthodontics',
+  hijamaTherapy: 'Hijama Therapy',
 
-    // Homepage Hero Section
-    careThatFeelsLike: 'Care That Feels Like',
-    heroSubtitle:
-      "Experience advanced medical, dental, and specialized healthcare with compassionate professionals dedicated to your family's well-being.",
-    bookAppointmentNow: 'Book Appointment Now',
-    quickTriageAndServices: 'Quick Triage & Services',
-    seeAll: 'See All',
-    generalDentistry: 'General Dentistry',
-    dentalCare: 'Dental Care',
-    laboratory: 'Laboratory',
-    orthodontics: 'Orthodontics',
-    hijamaTherapy: 'Hijama Therapy',
+  // Live Metrics & Stats
+  specializedClinics: 'Specialized Clinics',
+  specialistDoctors: 'Specialist Doctors',
+  yearsOfCare: 'Years of Care',
+  patientsHealed: 'Patients Served',
+  sharjahLegacy: 'Sharjah Legacy',
+  licensedExperts: 'Licensed Experts',
+  insurancePartners: 'Insurance Partners',
 
-    // Live Metrics Bar
-    specializedClinics: 'Specialized Clinics',
-    patientsHealed: 'Patients Healed',
-    sharjahLegacy: 'Sharjah Legacy',
-    licensedExperts: 'Licensed Experts',
+  // Departments & Doctors
+  specialties: 'Specialties',
+  comprehensiveMedicalCare: 'Comprehensive Medical Care',
+  viewAllDepartments: 'View All Departments',
+  physicians: 'Physicians',
+  meetOurExpertSpecialists: 'Meet Our Expert Specialists',
+  browseAllDoctors: 'Browse All Doctors',
+  availableToday: 'Available Today',
+  viewProfileAndSlots: 'View Profile & Slots',
+  whenToSeeUs: 'When to See Us',
+  treatmentsWeOffer: 'Treatments We Offer',
+  procedures: 'Procedures',
+  clinicalTechnology: 'Clinical Technology',
+  insuranceAcceptedForDept: 'Insurance Accepted for This Department',
+  frequentlyAskedQuestions: 'Frequently Asked Questions',
+  relatedHealthArticles: 'Related Health Articles',
 
-    // Departments & Doctors Sections
-    specialties: 'Specialties',
-    comprehensiveMedicalCare: 'Comprehensive Medical Care',
-    viewAllDepartments: 'View All Departments',
-    exploreDepartment: 'Explore Department',
-    physicians: 'Physicians',
-    meetOurExpertSpecialists: 'Meet Our Expert Specialists',
-    browseAllDoctors: 'Browse All Doctors',
-    availableToday: 'Available Today',
-    viewProfileAndSlots: 'View Profile & Slots',
+  // Booking & Quick Card
+  instantDeskBooking: 'Instant Desk Booking',
+  quickAppointment: 'Quick Appointment',
+  quickAppointmentDesc: 'Enter your mobile number to start your booking on WhatsApp.',
+  chooseService: 'Choose service',
+  mobilePlaceholder: 'Your mobile number (e.g. +971 50...)',
+  invalidPhoneError: 'Please enter a valid mobile number (e.g., +971 50 123 4567).',
+  bookOnWhatsApp: 'Book on WhatsApp',
+  whatsappDraftOpened: 'WhatsApp booking draft opened.',
+  orCall: 'Or Call',
+  fullName: 'Full Name',
+  preferredDate: 'Preferred Date',
+  preferredDepartment: 'Preferred Department',
+  notesOptional: 'Notes / Symptoms (Optional)',
+  confirmBooking: 'Confirm Appointment Request',
 
-    // Health Packages & Testimonials
-    preventiveWellness: 'Preventive Wellness',
-    healthCheckupPackages: 'Health Checkup Packages',
-    healthPackagesSubtitle:
-      'Invest in your health with our carefully curated preventive screening packages designed for all age groups.',
-    mostPopular: 'Most Popular',
-    viewDetails: 'View Details',
-    testimonials: 'Testimonials',
-    trustedByOurPatientsOnGoogle: 'Trusted By Our Patients on Google',
-    testimonialsSubtitle:
-      'Read real, verified reviews from families who experience our care firsthand.',
-    verifiedGoogleReview: 'Verified Google Review',
+  // Health Packages & Testimonials
+  preventiveWellness: 'Preventive Wellness',
+  healthCheckupPackages: 'Health Checkup Packages',
+  healthPackagesSubtitle:
+    'Preventive screening and wellness packages tailored for individuals and families in Sharjah.',
+  mostPopular: 'Most Popular',
+  viewDetails: 'View Details',
+  testimonials: 'Testimonials',
+  trustedByOurPatientsOnGoogle: 'Trusted By Our Patients on Google',
+  testimonialsSubtitle:
+    'Verified feedback from families visiting Manha by Well Care Medical Center LLC.',
+  verifiedGoogleReview: 'Verified Google Review',
 
-    // Insurance & Footer
-    accessibility: 'Accessibility & Insurance',
-    convenientCareWithSeamlessInsurance: 'Convenient Care with Seamless Insurance',
-    insuranceSubtitle:
-      'We partner with major insurance networks to ensure your medical visits are hassle-free and fully supported.',
-    directBilling: 'Direct Insurance Billing',
-    directBillingDesc: 'Instant approvals with major UAE insurance providers.',
-    flexibleHours: 'Flexible Operating Hours',
-    flexibleHoursDesc: 'Open all week to fit your busy family schedule.',
-    acceptedInsurancePartners: 'Accepted Insurance Partners',
-    checkYourInsuranceCoverage: 'Check Your Insurance Coverage',
-    ctaBannerTitle: 'Ready to Experience Better Healthcare?',
-    ctaBannerSubtitle:
-      'Book your appointment online or speak directly with our friendly reception team today.',
-    quickLinks: 'Quick Links',
-    allRightsReserved: 'All Rights Reserved',
-  },
+  // Blog & Clinical Review
+  healthBlogGuides: 'Health Blog & Patient Guides',
+  medicallyReviewedInsights: 'Medically Reviewed Health Insights',
+  tableOfContents: 'Contents',
+  minRead: 'min read',
+  lastUpdated: 'Last updated',
+  medicalReviewer: 'Medical reviewer',
+  author: 'Author',
+  clinic: 'Clinic',
+  commonPatientQuestions: 'Common Patient Questions',
+  noArticlesInCategory: 'No articles in this category yet.',
+
+  // Insurance, Newsletter & Footer
+  accessibility: 'Accessibility & Insurance',
+  convenientCareWithSeamlessInsurance: 'Convenient Care with Seamless Insurance',
+  insuranceSubtitle:
+    'Direct billing and pre-authorization support across major UAE insurance networks.',
+  directBilling: 'Direct Insurance Billing',
+  directBillingDesc: 'Streamlined approvals with major UAE insurance providers.',
+  flexibleHours: 'Flexible Operating Hours',
+  flexibleHoursDesc: 'Open daily to fit work and family schedules.',
+  acceptedInsurancePartners: 'Accepted Insurance Partners',
+  checkYourInsuranceCoverage: 'Check Your Insurance Coverage',
+  ctaBannerTitle: 'Ready to Schedule Your Visit?',
+  ctaBannerSubtitle:
+    'Book an appointment at Manha by Well Care Medical Center LLC or speak with our reception team.',
+  quickLinks: 'Resources',
+  packages: 'Packages',
+  newsletterTitle: 'Health Updates & Checkup Reminders',
+  newsletterSubtitle: 'Seasonal wellness tips, screening reminders, and clinic announcements.',
+  emailPlaceholder: 'Enter your email',
+  subscribe: 'Subscribe',
+  subscribedSuccess: 'Thank you for subscribing to clinic updates.',
+  privacyPolicy: 'Privacy Policy',
+  termsOfUse: 'Terms of Use',
+  cookiePolicy: 'Cookie Policy',
+  sitemap: 'Sitemap',
+  allRightsReserved: 'All rights reserved.',
+} as const;
+
+export type TranslationKey = keyof typeof enTranslations;
+
+const translations: Record<Language, Record<TranslationKey, string>> = {
+  en: enTranslations,
   ar: {
     // Navigation & Common
     home: 'الرئيسية',
@@ -110,75 +169,146 @@ const translations: Record<Language, Record<string, string>> = {
     contact: 'اتصل بنا',
     blog: 'المدونة',
     about: 'من نحن',
+    careers: 'الوظائف',
+    faqs: 'الأسئلة الشائعة',
     emergency: 'الطوارئ',
     bookAppointment: 'حجز موعد',
+    bookOnline: 'احجز أونلاين',
+    bookNow: 'احجز الآن',
     call: 'اتصل',
+    callClinic: 'اتصل بالعيادة',
     callClinicDirectly: 'اتصل بالعيادة مباشرة',
+    whatsapp: 'واتساب',
     commercialMuwailah: 'مويلح التجارية، الشارقة',
+    clinicLocationSummary: 'مبنى رقم 6، الطابق الأرضي، قرب صيدلية ميد 7، مقابل نستو هايبرماركت',
     openToday: 'مفتوح اليوم',
-    searchPlaceholder: 'ابحث عن الأطباء، الأقسام، الحالات، المقالات...',
+    search: 'بحث',
+    close: 'إغلاق',
+    learnMore: 'اعرف المزيد',
+    exploreDepartment: 'استكشف القسم',
+    viewAll: 'عرض الكل',
+    viewAllPackages: 'عرض كافة الباقات',
+    backToAllArticles: 'العودة إلى كافة المقالات',
+    searchPlaceholder: 'ابحث عن الأطباء، طب الأسنان، التقويم، المختبر، أو الحجامة...',
 
-    // Homepage Hero Section
+    // Homepage Hero & Strip
     careThatFeelsLike: 'رعاية تشعرك وكأنك في',
     heroSubtitle:
-      'اختبر الرعاية الطبية والسنية والتخصصية المتقدمة مع محترفين متعاطفين مكرسين لصحة عائلتك.',
+      'رعاية طبية وسنية وتقويمية ومختبرية وحجامة متعددة التخصصات في مويلح التجارية، الشارقة.',
     bookAppointmentNow: 'احجز موعدك الآن',
     quickTriageAndServices: 'الفرز السريع والخدمات',
+    meetOurSpecialists: 'تعرف على أخصائيينا',
     seeAll: 'عرض الكل',
+    generalMedicine: 'الطب العام',
     generalDentistry: 'طب الأسنان العام',
     dentalCare: 'عناية بالأسنان',
-    laboratory: 'المختبر',
+    laboratory: 'المختبر التشخيصي',
     orthodontics: 'تقويم الأسنان',
     hijamaTherapy: 'علاج الحجامة',
 
-    // Live Metrics Bar
+    // Live Metrics & Stats
     specializedClinics: 'عيادات متخصصة',
-    patientsHealed: 'مريض تم شفاؤه',
-    sharjahLegacy: 'سنوات في الشارقة',
+    specialistDoctors: 'أطباء أخصائيون',
+    yearsOfCare: 'سنوات من الرعاية',
+    patientsHealed: 'مراجع تمت خدمتهم',
+    sharjahLegacy: 'حضور في الشارقة',
     licensedExperts: 'خبراء مرخصون',
+    insurancePartners: 'شركاء التأمين',
 
-    // Departments & Doctors Sections
+    // Departments & Doctors
     specialties: 'التخصصات',
     comprehensiveMedicalCare: 'رعاية طبية شاملة',
     viewAllDepartments: 'عرض كافة الأقسام',
-    exploreDepartment: 'استكشف القسم',
     physicians: 'الأطباء',
     meetOurExpertSpecialists: 'تعرف على كبار الأخصائيين',
     browseAllDoctors: 'تصفح كافة الأطباء',
     availableToday: 'متاح اليوم',
-    viewProfileAndSlots: 'عرض الملف الشخصي والمواعيد',
+    viewProfileAndSlots: 'عرض الملف والمواعيد',
+    whenToSeeUs: 'متى تراجعنا',
+    treatmentsWeOffer: 'العلاجات المتوفرة',
+    procedures: 'الإجراءات الطبية',
+    clinicalTechnology: 'التقنيات السريرية',
+    insuranceAcceptedForDept: 'التأمين المعتمد لهذا القسم',
+    frequentlyAskedQuestions: 'الأسئلة الشائعة',
+    relatedHealthArticles: 'مقالات صحية ذات صلة',
+
+    // Booking & Quick Card
+    instantDeskBooking: 'حجز فوري عبر الاستقبال',
+    quickAppointment: 'حجز سريع',
+    quickAppointmentDesc: 'أدخل رقم هاتفك لبدء الحجز عبر واتساب.',
+    chooseService: 'اختر الخدمة',
+    mobilePlaceholder: 'رقم الجوال (مثال: 050... 971+)',
+    invalidPhoneError: 'يرجى إدخال رقم جوال صحيح (مثال: ‎+971 50 123 4567).',
+    bookOnWhatsApp: 'احجز عبر واتساب',
+    whatsappDraftOpened: 'تم فتح مسودة الحجز على واتساب.',
+    orCall: 'أو اتصل على',
+    fullName: 'الاسم الكامل',
+    preferredDate: 'التاريخ المفضل',
+    preferredDepartment: 'القسم المطلوب',
+    notesOptional: 'ملاحظات أو أعراض (اختياري)',
+    confirmBooking: 'تأكيد طلب الموعد',
 
     // Health Packages & Testimonials
     preventiveWellness: 'العافية الوقائية',
     healthCheckupPackages: 'باقات الفحص الطبي',
     healthPackagesSubtitle:
-      'استثمر في صحتك مع باقات الفحص الوقائي المصممة بعناية لتناسب جميع الفئات العمرية.',
+      'باقات فحص وقائي مصممة للأفراد والعائلات في الشارقة.',
     mostPopular: 'الأكثر طلباً',
     viewDetails: 'عرض التفاصيل',
-    testimonials: 'آراء المرضى',
-    trustedByOurPatientsOnGoogle: 'موثوقون من مرضانا على جوجل',
+    testimonials: 'آراء المراجعين',
+    trustedByOurPatientsOnGoogle: 'موثوقون من مراجعينا على جوجل',
     testimonialsSubtitle:
-      'اقرأ تقييمات حقيقية وموثقة من العائلات التي تختبر رعايتنا بأنفسها.',
+      'تقييمات موثقة من عائلات تراجع مركز منها ويل كير الطبي ذ.م.م.',
     verifiedGoogleReview: 'تقييم جوجل موثق',
 
-    // Insurance & Footer
+    // Blog & Clinical Review
+    healthBlogGuides: 'المدونة الصحية وأدلة المرضى',
+    medicallyReviewedInsights: 'مقالات طبية مراجعة سريرياً',
+    tableOfContents: 'المحتويات',
+    minRead: 'دقائق قراءة',
+    lastUpdated: 'آخر تحديث',
+    medicalReviewer: 'المراجع الطبي',
+    author: 'الكاتب',
+    clinic: 'المركز',
+    commonPatientQuestions: 'أسئلة شائعة للمراجعين',
+    noArticlesInCategory: 'لا توجد مقالات في هذا التصنيف حالياً.',
+
+    // Insurance, Newsletter & Footer
     accessibility: 'سهولة الوصول والتأمين',
     convenientCareWithSeamlessInsurance: 'رعاية مريحة مع شبكة تأمين سلسة',
     insuranceSubtitle:
-      'نتشارك مع كبرى شبكات التأمين لنضمن أن تكون زياراتك الطبية خالية من المتاعب ومدعومة بالكامل.',
+      'فوترة مباشرة ودعم للموافقات المسبقة مع كبرى شبكات التأمين في الإمارات.',
     directBilling: 'الفوترة المباشرة للتأمين',
-    directBillingDesc: 'موافقات فورية مع كبرى شركات التأمين في الإمارات.',
+    directBillingDesc: 'إجراءات موافقة منظمة مع مزودي التأمين المعتمدين.',
     flexibleHours: 'ساعات عمل مرنة',
-    flexibleHoursDesc: 'مفتوح طوال الأسبوع ليناسب جدول عائلتك المزدحم.',
+    flexibleHoursDesc: 'مفتوح يومياً لتناسب جداول العمل والأسرة.',
     acceptedInsurancePartners: 'شركاء التأمين المعتمدون',
     checkYourInsuranceCoverage: 'تحقق من تغطية تأمينك',
-    ctaBannerTitle: 'هل أنت مستعد لتجربة رعاية صحية أفضل؟',
+    ctaBannerTitle: 'هل أنت مستعد لحجز موعدك؟',
     ctaBannerSubtitle:
-      'احجز موعدك عبر الإنترنت أو تحدث مباشرة مع فريق الاستقبال الودود اليوم.',
-    quickLinks: 'روابط سريعة',
-    allRightsReserved: 'جميع الحقوق محفوظة',
+      'احجز موعدك في مركز منها ويل كير الطبي ذ.م.م أو تواصل مع فريق الاستقبال.',
+    quickLinks: 'روابط مهمة',
+    packages: 'الباقات',
+    newsletterTitle: 'تحديثات الصحة وتذكيرات الفحص',
+    newsletterSubtitle: 'نصائح موسمية وتذكيرات الفحوصات وإعلانات المركز.',
+    emailPlaceholder: 'أدخل بريدك الإلكتروني',
+    subscribe: 'اشترك',
+    subscribedSuccess: 'شكراً لاشتراكك في تحديثات المركز.',
+    privacyPolicy: 'سياسة الخصوصية',
+    termsOfUse: 'الشروط والأحكام',
+    cookiePolicy: 'سياسة ملفات تعريف الارتباط',
+    sitemap: 'خريطة الموقع',
+    allRightsReserved: 'جميع الحقوق محفوظة.',
   },
 };
+
+interface LanguageContextType {
+  lang: Language;
+  isRTL: boolean;
+  toggleLanguage: (newLang: Language) => void;
+  switchLanguage: () => void;
+  t: (key: TranslationKey) => string;
+}
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
@@ -192,7 +322,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         setLang(saved);
       }
     } catch {
-      // Ignore storage access restrictions in private mobile browsers
+      // Ignore storage restrictions in private mobile browsers
     }
   }, []);
 
@@ -204,7 +334,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
     } catch {
-      // Ignore storage access restrictions
+      // Ignore storage restrictions
     }
   }, [lang]);
 
@@ -217,7 +347,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const t = useCallback(
-    (key: string) => {
+    (key: TranslationKey): string => {
       return translations[lang][key] ?? translations.en[key] ?? key;
     },
     [lang]

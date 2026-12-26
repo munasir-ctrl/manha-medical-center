@@ -10,7 +10,9 @@ import {
   Award,
   Check,
   ArrowLeft,
+  ShieldCheck,
 } from 'lucide-react';
+import { SmoothScroll } from '@/components/smooth-scroll';
 import { doctors } from '@/lib/doctors';
 import { getPhoneHref, getWhatsAppHref, siteConfig } from '@/lib/site';
 import { absoluteUrl, breadcrumbSchema, serializeJsonLd } from '@/lib/schema';
@@ -64,7 +66,7 @@ function formatDisplayName(rawName: string, slug: string): string {
 }
 
 function getDoctorProfile(rawSlug: string): DoctorProfileData {
-  const targetSlug = cleanSlug(rawSlug);
+  const targetSlug = cleanSlug(rawSlug) || 'specialist';
 
   const matched = Array.isArray(doctors)
     ? doctors.find((doc) => {
@@ -115,7 +117,7 @@ function getDoctorProfile(rawSlug: string): DoctorProfileData {
   }
 
   return {
-    slug: targetSlug || 'specialist',
+    slug: targetSlug,
     name: formatDisplayName('', targetSlug),
     title: 'Specialist',
     specialty: 'Clinical Specialist',
@@ -132,13 +134,19 @@ function getDoctorProfile(rawSlug: string): DoctorProfileData {
   };
 }
 
+export function generateStaticParams() {
+  if (!Array.isArray(doctors)) return [];
+  return doctors
+    .map((doc) => ({ slug: doc.slug || cleanSlug(doc.name || '') }))
+    .filter((entry) => Boolean(entry.slug));
+}
+
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: { slug: string };
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const doc = getDoctorProfile(slug);
+  const doc = getDoctorProfile(params.slug);
 
   return {
     title: `${doc.name} — ${doc.specialty} | ${siteConfig.name}`,
@@ -149,14 +157,14 @@ export async function generateMetadata({
   };
 }
 
-export default async function DoctorProfilePage({
+export default function DoctorProfilePage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: { slug: string };
 }) {
-  const { slug } = await params;
-  const doc = getDoctorProfile(slug);
+  const doc = getDoctorProfile(params.slug);
 
+  const bookingHref = doc.slug ? `/book?doctor=${encodeURIComponent(doc.slug)}` : '/book';
   const phoneHref = getPhoneHref(siteConfig.phone);
   const whatsappHref = getWhatsAppHref(
     `Hello ${siteConfig.name}, I would like to book an appointment with ${doc.name}.`
@@ -177,161 +185,183 @@ export default async function DoctorProfilePage({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#0F2342] antialiased">
-      <div className="border-b border-[#0F2342]/10 bg-white">
-        <div className="container-wide flex h-12 items-center justify-between text-xs">
-          <Link
-            href="/doctors"
-            className="inline-flex min-h-[40px] items-center gap-1.5 font-semibold text-[#0F2342] hover:text-[#B88A3D]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to Our Doctors</span>
-          </Link>
-          <span className="text-[#64748B]">
-            {siteConfig.name} • {siteConfig.days} ({siteConfig.time})
-          </span>
+    <SmoothScroll>
+      <div className="min-h-screen bg-white pb-20 text-[#0f2540] antialiased md:pb-0">
+        {/* Top Sub-bar */}
+        <div className="border-b border-[#dde9ef] bg-[#f7fafc]">
+          <div className="container-wide flex h-12 items-center justify-between gap-4 text-xs">
+            <Link
+              href="/doctors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 font-semibold text-[#0f366e] transition hover:text-[#008ca0]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to Specialists</span>
+            </Link>
+            <span className="hidden text-[#5d738a] tabular-nums sm:inline">
+              {siteConfig.name} • {siteConfig.days} ({siteConfig.time})
+            </span>
+          </div>
         </div>
-      </div>
 
-      <section className="py-10 sm:py-14">
-        <div className="container-wide">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-xl border border-[#0F2342]/10 bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50 shadow-xs">
-                {doc.photo ? (
-                  <img
-                    src={doc.photo}
-                    alt={doc.name}
-                    className="h-full w-full object-cover object-top"
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-                    <p className="text-xs font-bold tracking-widest text-[#0F2342] uppercase">
-                      {siteConfig.name}
-                    </p>
-                    <p className="mt-1 text-xs text-[#475569]">{doc.locationLabel}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-4 flex items-center justify-center gap-2.5">
-                <Link
-                  href={`/book?doctor=${doc.slug}`}
-                  aria-label={`Book appointment with ${doc.name}`}
-                  title="Book Appointment"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0F2342] shadow-2xs transition-colors hover:border-[#0F2342] hover:bg-[#0F2342] hover:text-white"
-                >
-                  <Calendar className="h-4 w-4" aria-hidden="true" />
-                </Link>
-
-                <a
-                  href={phoneHref}
-                  aria-label={`Call ${siteConfig.name}`}
-                  title="Call Clinic"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0F2342] shadow-2xs transition-colors hover:border-[#0284C7] hover:bg-[#0284C7] hover:text-white"
-                >
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                </a>
-
-                <a
-                  href={`mailto:${siteConfig.email}`}
-                  aria-label={`Email ${siteConfig.name}`}
-                  title="Send Email"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0F2342] shadow-2xs transition-colors hover:border-[#B88A3D] hover:bg-[#B88A3D] hover:text-white"
-                >
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                </a>
-
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`WhatsApp ${doc.name}`}
-                  title="Chat on WhatsApp"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0E8A5F] shadow-2xs transition-colors hover:border-[#0E8A5F] hover:bg-[#0E8A5F] hover:text-white"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-
-            <div className="min-w-0 lg:col-span-8">
-              <span className="inline-block rounded-md border border-[#E2E8F0] bg-[#F1F5F9] px-3 py-1 text-xs font-medium text-[#334155]">
-                {doc.specialty}
-              </span>
-
-              <h1 className="font-display mt-3 text-3xl font-bold tracking-wide text-[#B88A3D] uppercase sm:text-4xl">
-                {doc.name}
-              </h1>
-
-              <p className="mt-1.5 text-sm font-semibold text-[#0F2342]">
-                {doc.qualification}
-              </p>
-
-              <div className="mt-6 space-y-2.5 text-sm text-[#334155]">
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
-                  <span>
-                    <strong className="font-semibold text-[#0F2342]">Location:</strong>{' '}
-                    {doc.locationLabel} ({siteConfig.address.street})
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <Languages className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
-                  <span>
-                    <strong className="font-semibold text-[#0F2342]">Languages:</strong>{' '}
-                    {doc.languages}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <Award className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
-                  <span>
-                    <strong className="font-semibold text-[#0F2342]">Clinic Hours:</strong>{' '}
-                    {siteConfig.days} • {siteConfig.time}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-8 rounded-sm border border-[#B88A3D]/45 bg-white p-6 shadow-2xs sm:p-7">
-                <h2 className="text-xs font-bold tracking-widest text-[#B88A3D] uppercase">
-                  Treatments Offered
-                </h2>
-
-                <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
-                  {doc.treatments.map((treatment) => (
-                    <div key={treatment} className="flex items-start gap-2.5 text-sm text-[#1E293B]">
-                      <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#0F2342]"
-                        aria-hidden="true"
-                      />
-                      <span>{treatment}</span>
+        {/* Profile Content */}
+        <section className="py-10 sm:py-16">
+          <div className="container-wide">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+              {/* Portrait & Direct Actions */}
+              <div className="lg:col-span-4">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[#dde9ef] bg-[#eef7fa] shadow-xs">
+                  {doc.photo ? (
+                    <img
+                      src={doc.photo}
+                      alt={`${doc.name} — ${doc.specialty}`}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
+                      <p className="font-display text-xs font-bold tracking-widest text-[#0f366e] uppercase">
+                        {siteConfig.name}
+                      </p>
+                      <p className="mt-1 text-xs text-[#5d738a]">{doc.locationLabel}</p>
                     </div>
-                  ))}
+                  )}
+                </div>
+
+                <div className="mt-4 flex flex-col gap-2.5">
+                  <Link
+                    href={bookingHref}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0f366e] px-5 text-sm font-semibold text-white transition hover:bg-[#17488e]"
+                  >
+                    <Calendar className="h-4 w-4 text-[#2cc4d3]" aria-hidden="true" />
+                    <span>Book with {doc.name}</span>
+                  </Link>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`WhatsApp ${doc.name}`}
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#dde9ef] bg-[#f7fafc] text-xs font-semibold text-[#0e8a5f] transition hover:border-[#0e8a5f]"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>WhatsApp</span>
+                    </a>
+
+                    <a
+                      href={phoneHref}
+                      aria-label={`Call ${siteConfig.name}`}
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#dde9ef] bg-[#f7fafc] text-xs font-semibold text-[#0f366e] transition hover:border-[#2cc4d3]"
+                    >
+                      <Phone className="h-4 w-4 text-[#008ca0]" aria-hidden="true" />
+                      <span>Call</span>
+                    </a>
+
+                    <a
+                      href={`mailto:${siteConfig.email}`}
+                      aria-label={`Email ${siteConfig.name}`}
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#dde9ef] bg-[#f7fafc] text-xs font-semibold text-[#0f366e] transition hover:border-[#2cc4d3]"
+                    >
+                      <Mail className="h-4 w-4 text-[#008ca0]" aria-hidden="true" />
+                      <span>Email</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bio & Treatments */}
+              <div className="min-w-0 lg:col-span-8">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef9fb] px-3.5 py-1 text-xs font-bold tracking-wider text-[#008ca0] uppercase">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {doc.specialty}
+                </span>
+
+                <h1 className="font-display mt-3 text-3xl font-bold tracking-tight text-[#0f366e] sm:text-4xl">
+                  {doc.name}
+                </h1>
+
+                <p className="mt-1.5 text-sm font-semibold text-[#4f667d]">
+                  {doc.qualification}
+                </p>
+
+                <div className="mt-6 grid grid-cols-1 gap-3 rounded-2xl border border-[#dde9ef] bg-[#f7fafc] p-5 text-sm text-[#4f667d] sm:grid-cols-3">
+                  <div className="flex items-start gap-2.5">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#008ca0]" aria-hidden="true" />
+                    <div>
+                      <p className="text-[11px] font-bold tracking-wider text-[#5d738a] uppercase">
+                        Location
+                      </p>
+                      <p className="mt-0.5 font-medium text-[#0f366e]">{doc.locationLabel}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5">
+                    <Languages
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#008ca0]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="text-[11px] font-bold tracking-wider text-[#5d738a] uppercase">
+                        Languages
+                      </p>
+                      <p className="mt-0.5 font-medium text-[#0f366e]">{doc.languages}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5">
+                    <Award className="mt-0.5 h-4 w-4 shrink-0 text-[#008ca0]" aria-hidden="true" />
+                    <div>
+                      <p className="text-[11px] font-bold tracking-wider text-[#5d738a] uppercase">
+                        Clinic Hours
+                      </p>
+                      <p className="mt-0.5 font-medium text-[#0f366e] tabular-nums">
+                        {siteConfig.time}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-8 rounded-2xl border border-[#dde9ef] bg-white p-6 shadow-xs sm:p-8">
+                  <h2 className="text-xs font-bold tracking-widest text-[#008ca0] uppercase">
+                    Treatments &amp; Clinical Focus
+                  </h2>
+
+                  <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
+                    {doc.treatments.map((treatment) => (
+                      <div
+                        key={treatment}
+                        className="flex items-start gap-2.5 text-sm font-medium text-[#0f2540]"
+                      >
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#008ca0]"
+                          aria-hidden="true"
+                        />
+                        <span>{treatment}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(
-            breadcrumbSchema([
-              { name: 'Home', url: '/' },
-              { name: 'Doctors', url: '/doctors' },
-              { name: doc.name, url: `/doctors/${doc.slug}` },
-            ])
-          ),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(physicianSchema) }}
-      />
-    </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(
+              breadcrumbSchema([
+                { name: 'Home', url: '/' },
+                { name: 'Doctors', url: '/doctors' },
+                { name: doc.name, url: `/doctors/${doc.slug}` },
+              ])
+            ),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(physicianSchema) }}
+        />
+      </div>
+    </SmoothScroll>
   );
 }

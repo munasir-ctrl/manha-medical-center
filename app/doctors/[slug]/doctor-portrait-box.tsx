@@ -8,6 +8,7 @@ interface DoctorPortraitBoxProps {
   photoSrc: string;
   clinicName: string;
   locationLabel: string;
+  className?: string;
 }
 
 export function DoctorPortraitBox({
@@ -15,27 +16,30 @@ export function DoctorPortraitBox({
   photoSrc,
   clinicName,
   locationLabel,
+  className = '',
 }: DoctorPortraitBoxProps) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-xl border border-[#0F2342]/10 bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0]/70 to-[#CBD5E1]/50 shadow-xs">
+    <div
+      className={`group relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[#dde9ef] bg-gradient-to-b from-[#eef7fa] via-[#f7fafc] to-[#e4eff5] shadow-xs ${className}`}
+    >
       {photoSrc && !failed ? (
         <img
           src={photoSrc}
-          alt={name}
+          alt={`${name} — ${clinicName}`}
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover object-top"
+          className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-          <div className="flex h-24 w-24 items-center justify-center rounded-full border border-[#B88A3D]/40 bg-white text-[#0F2342] shadow-sm">
-            <UserRound className="h-12 w-12 text-[#0284C7]" aria-hidden="true" />
+          <div className="flex h-24 w-24 items-center justify-center rounded-full border border-[#2cc4d3]/40 bg-white text-[#0f366e] shadow-xs">
+            <UserRound className="h-11 w-11 text-[#008ca0]" aria-hidden="true" />
           </div>
-          <p className="mt-4 text-xs font-bold tracking-widest text-[#0F2342] uppercase">
+          <p className="font-display mt-4 text-xs font-bold tracking-widest text-[#0f366e] uppercase">
             {clinicName}
           </p>
-          <p className="mt-1 text-xs text-[#475569]">{locationLabel}</p>
+          <p className="mt-1 text-xs text-[#5d738a]">{locationLabel}</p>
         </div>
       )}
     </div>

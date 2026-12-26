@@ -1,52 +1,66 @@
 import Link from 'next/link';
-import { Calendar, Phone } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { siteConfig } from '@/lib/site';
+import { Calendar, Phone, MessageCircle, ArrowRight } from 'lucide-react';
+import { getPhoneHref, getWhatsAppHref, siteConfig } from '@/lib/site';
 
 export function CtaBanner({
-  title = 'Ready to take charge of your health?',
-  subtitle = 'Book your appointment with Manha by Well Care Medical Center LLC today.',
+  title = 'Ready to schedule your visit?',
+  subtitle = `Book your appointment with ${siteConfig.name} in ${siteConfig.address.area}, ${siteConfig.address.city}.`,
+  className = '',
 }: {
   title?: string;
   subtitle?: string;
+  className?: string;
 }) {
+  const phoneHref = getPhoneHref(siteConfig.phone);
+  const whatsappHref = getWhatsAppHref(
+    `Hello ${siteConfig.name}, I would like to book an appointment.`
+  );
+
   return (
-    <section className="section-pad lazy-section" aria-label="Book an appointment">
-      <div className="container-wide">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-accent px-5 py-9 text-center text-primary-foreground shadow-xl sm:rounded-3xl sm:px-8 sm:py-12 md:px-12 md:py-16">
-          <div className="bg-dots pointer-events-none absolute inset-0 opacity-10" aria-hidden="true" />
-          <div className="relative z-10 mx-auto max-w-2xl">
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-balance sm:text-3xl md:text-4xl">
-              {title}
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-primary-foreground/90 text-pretty sm:mt-4 sm:text-base">
-              {subtitle}
-            </p>
-            <div className="mx-auto mt-6 flex max-w-md flex-col gap-2.5 sm:mt-8 sm:max-w-none sm:flex-row sm:justify-center sm:gap-3">
-              <Button
-                asChild
-                size="lg"
-                variant="secondary"
-                className="min-h-[48px] w-full rounded-xl bg-white px-6 font-semibold text-[#21438f] shadow-md transition-transform active:scale-[0.99] hover:bg-white/95 sm:w-auto"
-              >
-                <Link href="/book" className="flex items-center justify-center gap-2">
-                  <Calendar className="h-5 w-5 shrink-0" />
-                  <span>Book Appointment</span>
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="min-h-[48px] w-full rounded-xl border-white/35 bg-white/10 px-6 font-semibold text-white backdrop-blur-xs transition-transform active:scale-[0.99] hover:bg-white/20 hover:text-white sm:w-auto"
-              >
-                <a href={`tel:${siteConfig.phone}`} className="flex items-center justify-center gap-2">
-                  <Phone className="h-5 w-5 shrink-0" />
-                  <span>Call Now</span>
-                </a>
-              </Button>
-            </div>
-          </div>
+    <section
+      className={`border-t border-[#dde9ef] bg-[#0f366e] py-14 text-white sm:py-16 ${className}`}
+      aria-label="Book an appointment"
+    >
+      <div className="container-wide flex flex-col items-center justify-between gap-6 text-center lg:flex-row lg:text-left">
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold tracking-widest text-[#7ae3ed] uppercase">
+            {siteConfig.address.area}, {siteConfig.address.city} • {siteConfig.time}
+          </p>
+          <h2 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-white text-balance sm:text-3xl">
+            {title}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-200 text-pretty sm:text-base">
+            {subtitle}
+          </p>
+        </div>
+
+        <div className="flex w-full max-w-md flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center lg:justify-end">
+          <Link
+            href="/book"
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-[#0f366e] transition hover:bg-[#eef9fb] active:scale-[0.99] sm:w-auto"
+          >
+            <Calendar className="h-4 w-4 shrink-0 text-[#008ca0]" aria-hidden="true" />
+            <span>Book Appointment</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
+
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#2cc4d3] px-5 text-sm font-semibold text-[#07162b] transition hover:bg-[#5cdce8] active:scale-[0.99] sm:w-auto"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+
+          <a
+            href={phoneHref}
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-semibold text-white transition hover:bg-white/15 active:scale-[0.99] sm:w-auto"
+          >
+            <Phone className="h-4 w-4 shrink-0 text-[#2cc4d3]" aria-hidden="true" />
+            <span className="tabular-nums">{siteConfig.phoneDisplay}</span>
+          </a>
         </div>
       </div>
     </section>

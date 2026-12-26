@@ -1,5 +1,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
@@ -7,6 +8,20 @@ import { FloatingActions } from '@/components/floating-actions';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { siteConfig } from '@/lib/site';
 import { organizationSchema, serializeJsonLd } from '@/lib/schema';
+
+const jakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const ibmArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-arabic',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   viewport: {
@@ -16,8 +31,8 @@ export const metadata: Metadata = {
     viewportFit: 'cover',
   },
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#21438f' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+    { media: '(prefers-color-scheme: light)', color: '#0f366e' },
+    { media: '(prefers-color-scheme: dark)', color: '#07162b' },
   ],
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -97,13 +112,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="overflow-x-clip scroll-smooth" suppressHydrationWarning>
-      <body className="min-h-[100dvh] w-full overflow-x-clip bg-background font-sans text-foreground antialiased selection:bg-primary/20">
+    <html
+      lang="en"
+      dir="ltr"
+      className={`${jakartaSans.variable} ${ibmArabic.variable} overflow-x-clip scroll-smooth`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-[100dvh] w-full overflow-x-clip bg-white font-sans text-[#0f2540] antialiased selection:bg-[#2cc4d3]/25">
         <LanguageProvider>
           <ThemeProvider>
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:min-h-[44px] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:min-h-[44px] focus:rounded-lg focus:bg-[#0f366e] focus:px-4 focus:py-2.5 focus:text-sm font-semibold focus:text-white focus:shadow-lg"
             >
               Skip to content
             </a>
