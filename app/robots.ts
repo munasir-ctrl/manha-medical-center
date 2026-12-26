@@ -13,15 +13,18 @@ export default function robots(): MetadataRoute.Robots {
     'OAI-SearchBot',
     'ChatGPT-User',
     'ClaudeBot',
+    'anthropic-ai',
     'PerplexityBot',
+    'Perplexity-User',
     'Applebot',
     'Bingbot',
+    'Meta-ExternalAgent',
   ];
 
   return {
     rules: crawlers.map((userAgent) => ({
       userAgent,
-      allow: '/',
+      allow: ['/', '/llms.txt'],
       disallow: disallowedPaths,
     })),
     sitemap: `${baseUrl}/sitemap.xml`,

@@ -4,7 +4,7 @@ import { departments } from '@/lib/departments';
 import { doctors } from '@/lib/doctors';
 import { articles, blogCategories } from '@/lib/blog';
 
-const BUILD_DATE = new Date('2026-12-07T00:00:00.000Z');
+const BUILD_DATE = new Date('2026-12-26T00:00:00.000Z');
 
 function safeDate(value?: string | Date | null, fallback = BUILD_DATE): Date {
   if (!value) return fallback;
@@ -14,6 +14,12 @@ function safeDate(value?: string | Date | null, fallback = BUILD_DATE): Date {
 
 function cleanSlug(slug: string): string {
   return slug.trim().replace(/^\/+|\/+$/g, '');
+}
+
+function toAbsoluteAsset(base: string, path?: string | null): string | null {
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -28,11 +34,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: BUILD_DATE, changeFrequency: 'weekly', priority: 1 },
+    { url: `${base}/doctors`, lastModified: BUILD_DATE, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/departments`, lastModified: BUILD_DATE, changeFrequency: 'monthly', priority: 0.9 },
-    { url: `${base}/doctors`, lastModified: BUILD_DATE, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${base}/book`, lastModified: BUILD_DATE, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/health-packages`, lastModified: BUILD_DATE, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/insurance`, lastModified: BUILD_DATE, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${base}/book`, lastModified: BUILD_DATE, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/blog`, lastModified: BUILD_DATE, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/faqs`, lastModified: BUILD_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/about`, lastModified: BUILD_DATE, changeFrequency: 'monthly', priority: 0.7 },
@@ -58,11 +64,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   doctors.forEach((d) => {
     const slug = cleanSlug(d.slug);
     if (!slug) return;
+    const doctorImage = toAbsoluteAsset(base, d.image);
     addEntry({
       url: `${base}/doctors/${slug}`,
       lastModified: BUILD_DATE,
       changeFrequency: 'monthly',
-      priority: 0.8,
+      priority: 0.85,
+      ...(doctorImage ? { images: [doctorImage] } : {}),
     });
   });
 
