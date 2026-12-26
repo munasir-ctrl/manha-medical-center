@@ -31,6 +31,7 @@ export const metadata: Metadata = {
 
 const faqGroups = [
   {
+    id: 'general',
     title: 'General Information',
     items: [
       {
@@ -53,6 +54,7 @@ const faqGroups = [
     ],
   },
   {
+    id: 'scheduling',
     title: 'Appointments and Scheduling',
     items: [
       {
@@ -73,6 +75,7 @@ const faqGroups = [
     ],
   },
   {
+    id: 'laboratory',
     title: 'Laboratory and Diagnostic Services',
     items: [
       {
@@ -93,6 +96,7 @@ const faqGroups = [
     ],
   },
   {
+    id: 'emergency',
     title: 'Emergency and After-Hours Care',
     items: [
       {
@@ -163,12 +167,12 @@ export default function FAQsPage() {
           <div className="space-y-8 sm:space-y-10">
             {faqGroups.map((group) => (
               <section
-                key={group.title}
-                aria-labelledby={`faq-group-${group.title.toLowerCase().replace(/\s+/g, '-')}`}
+                key={group.id}
+                aria-labelledby={`faq-group-${group.id}`}
                 className="glass rounded-2xl border border-border/80 p-5 shadow-sm sm:rounded-3xl sm:p-8"
               >
                 <h2
-                  id={`faq-group-${group.title.toLowerCase().replace(/\s+/g, '-')}`}
+                  id={`faq-group-${group.id}`}
                   className="font-display mb-4 text-lg font-bold text-foreground sm:mb-5 sm:text-2xl"
                 >
                   {group.title}
@@ -178,7 +182,7 @@ export default function FAQsPage() {
                   {group.items.map((faq, idx) => (
                     <AccordionItem
                       key={faq.question}
-                      value={`${group.title}-${idx}`}
+                      value={`${group.id}-${idx}`}
                       className="overflow-hidden rounded-2xl border border-border/80 bg-background/60 px-4 sm:px-5"
                     >
                       <AccordionTrigger className="min-h-[48px] py-3.5 text-left text-sm font-semibold text-foreground hover:no-underline sm:py-4 sm:text-base">
@@ -209,7 +213,9 @@ export default function FAQsPage() {
                   className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.99] sm:w-auto"
                 >
                   <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Call {siteConfig.phoneDisplay}</span>
+                  <span dir="ltr" className="tabular-nums">
+                    Call {siteConfig.phoneDisplay}
+                  </span>
                 </a>
 
                 <a

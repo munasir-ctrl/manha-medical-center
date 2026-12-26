@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -92,6 +92,45 @@ const INSURERS = [
   'FMC',
 ];
 
+const PHOTO_BY_KEY: Record<string, string> = {
+  'aiswarya-shajeev': '/Dr. Aiswarya Shajeev(GP Dentist).png',
+  'sheha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
+  'sneha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
+  'asna-haroon': '/Dr.asna-haroon-gp-dentist.png',
+  'jibran': '/Dr. Jibran(GP Dentist).png',
+  'shameena-zahid': '/Dr. Shameena Zahid(GP Dentist).png',
+  'shamsunnisa-hasham': '/Dr. Shamsunnisa Hasham(Hijama).png',
+  'sharmeen-ishaque': '/Dr. Sharmeen Ishaque(GP Dentist).png',
+  'thasneem': '/Dr. Thasneem(Orthodontist).png',
+  'amna-habib-hassan': '/Dr. Amna Habib Hassan-GP Doctor.png',
+  'heena-kauser-mohammed': '/Dr. Heena Kauser Mohammed-GP Doctor.png',
+  'iffath': '/Dr. Iffath-GP Doctor.png',
+  'dhanya': '/dr.dhanya.png',
+};
+
+function cleanDoctorKey(raw?: string): string {
+  return String(raw || '')
+    .toLowerCase()
+    .trim()
+    .replace(/^dr\.?\s*/i, '')
+    .replace(/^dr-/, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function resolveDoctorPhoto(doc?: { slug?: string; name?: string; image?: string }): string {
+  if (!doc) return '/Dr. Sneha Beegum(GP Dentist).png';
+  const slugKey = cleanDoctorKey(doc.slug);
+  const nameKey = cleanDoctorKey(doc.name);
+  if (slugKey && PHOTO_BY_KEY[slugKey]) return PHOTO_BY_KEY[slugKey];
+  if (nameKey && PHOTO_BY_KEY[nameKey]) return PHOTO_BY_KEY[nameKey];
+  if (doc.image && doc.image.trim()) {
+    const normalized = doc.image.startsWith('/') ? doc.image : `/${doc.image}`;
+    return encodeURI(normalized);
+  }
+  return '/Dr. Sneha Beegum(GP Dentist).png';
+}
+
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export default function HomePage() {
@@ -101,6 +140,7 @@ export default function HomePage() {
   const [phone, setPhone] = useState('');
   const [department, setDepartment] = useState('General & Cosmetic Dentistry');
   const [sentNote, setSentNote] = useState('');
+  const [brokenPhotos, setBrokenPhotos] = useState<Record<string, boolean>>({});
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -109,20 +149,17 @@ export default function HomePage() {
     restDelta: 0.001,
   });
 
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const heroImgY = useTransform(heroScroll, [0, 1], ['0%', '10%']);
-
   const phoneHref = getPhoneHref(siteConfig.phone);
   const directWhatsApp = getWhatsAppHref(
     `Hello ${siteConfig.name}, I would like to book an appointment.`
   );
 
-  const leadDoctor = doctors[0];
   const currentSpotlight =
     SPOTLIGHT_DEPARTMENTS.find((d) => d.id === activeTab) ?? SPOTLIGHT_DEPARTMENTS[0];
+
+  const markPhotoBroken = (key: string) => {
+    setBrokenPhotos((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  };
 
   const handleQuickBooking = (e: React.FormEvent) => {
     e.preventDefault();
@@ -157,7 +194,7 @@ export default function HomePage() {
           aria-hidden="true"
         />
 
-        {/* 1. ARCHITECTURAL SPLIT HERO */}
+        {/* 1. ARCHITECTURAL HERO */}
         <section
           ref={heroRef}
           className="relative overflow-hidden border-b border-[#dde9ef] bg-gradient-to-b from-[#f3f8fb] via-white to-white"
@@ -168,120 +205,80 @@ export default function HomePage() {
           />
 
           <div className="container-wide relative z-10 py-12 sm:py-16 lg:py-20">
-            <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-              <div className="flex flex-col justify-between rounded-3xl border border-[#dde9ef] bg-white p-7 shadow-sm sm:p-10 lg:col-span-7">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eaf1f6] pb-5">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#0f366e] uppercase">
-                      <span className="h-2 w-2 rounded-full bg-[#2cc4d3]" />
-                      {siteConfig.address.area}, {siteConfig.address.city}
-                    </span>
-                    <span className="text-xs font-medium text-[#5d738a] tabular-nums">
-                      {siteConfig.days} • {siteConfig.time}
-                    </span>
-                  </div>
-
-                  <h1 className="font-display mt-7 text-4xl font-bold leading-[1.06] tracking-tight text-[#0f366e] sm:text-5xl lg:text-[3.5rem]">
-                    Specialist Medical, Dental &amp; Diagnostic Care.
-                  </h1>
-
-                  <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4f667d] sm:text-lg">
-                    {siteConfig.name} unites dentistry, orthodontics, laboratory diagnostics,
-                    general medicine, and Hijama therapy in one streamlined Sharjah clinic.
-                  </p>
-
-                  <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                    <a
-                      href="#book-visit"
-                      className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#0f366e] px-7 text-sm font-semibold text-white transition hover:bg-[#17488e]"
-                    >
-                      <span>Book Appointment</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </a>
-
-                    <a
-                      href={directWhatsApp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[#2cc4d3]/50 bg-[#eef9fb] px-6 text-sm font-semibold text-[#0f366e] transition hover:bg-[#dff4f8]"
-                    >
-                      <MessageCircle className="h-4 w-4 text-[#008ca0]" />
-                      <span>WhatsApp Desk</span>
-                    </a>
-
-                    <a
-                      href={phoneHref}
-                      className="inline-flex min-h-[52px] items-center justify-center gap-2 px-3 text-sm font-semibold text-[#4f667d] hover:text-[#0f366e]"
-                    >
-                      <Phone className="h-4 w-4 text-[#008ca0]" />
-                      <span className="tabular-nums">{siteConfig.phoneDisplay}</span>
-                    </a>
-                  </div>
+            <div className="flex flex-col justify-between rounded-3xl border border-[#dde9ef] bg-white p-7 shadow-sm sm:p-10">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eaf1f6] pb-5">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#0f366e] uppercase">
+                    <span className="h-2 w-2 rounded-full bg-[#2cc4d3]" />
+                    {siteConfig.address.area}, {siteConfig.address.city}
+                  </span>
+                  <span className="text-xs font-medium text-[#5d738a] tabular-nums">
+                    {siteConfig.days} • {siteConfig.time}
+                  </span>
                 </div>
 
-                <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#eaf1f6] pt-6">
-                  <div className="rounded-2xl bg-[#f7fafc] p-4">
-                    <p className="font-display text-2xl font-bold text-[#0f366e] sm:text-3xl">
-                      {doctors.length}+
-                    </p>
-                    <p className="mt-0.5 text-xs font-medium text-[#5d738a]">
-                      Licensed Specialists
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-[#f7fafc] p-4">
-                    <p className="font-display text-2xl font-bold text-[#0f366e] sm:text-3xl">
-                      10+
-                    </p>
-                    <p className="mt-0.5 text-xs font-medium text-[#5d738a]">
-                      Direct Insurers
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-[#f7fafc] p-4">
-                    <p className="font-display text-2xl font-bold text-[#008ca0] sm:text-3xl">
-                      1-Stop
-                    </p>
-                    <p className="mt-0.5 text-xs font-medium text-[#5d738a]">
-                      Consult, Lab &amp; Care
-                    </p>
-                  </div>
+                <h1 className="font-display mt-7 max-w-4xl text-4xl font-bold leading-[1.06] tracking-tight text-[#0f366e] sm:text-5xl lg:text-[3.5rem]">
+                  Specialist Medical, Dental &amp; Diagnostic Care.
+                </h1>
+
+                <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#4f667d] sm:text-lg">
+                  {siteConfig.name} unites dentistry, orthodontics, laboratory diagnostics,
+                  general medicine, and Hijama therapy in one streamlined Sharjah clinic.
+                </p>
+
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                  <a
+                    href="#book-visit"
+                    className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#0f366e] px-7 text-sm font-semibold text-white transition hover:bg-[#17488e]"
+                  >
+                    <span>Book Appointment</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+
+                  <a
+                    href={directWhatsApp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[#2cc4d3]/50 bg-[#eef9fb] px-6 text-sm font-semibold text-[#0f366e] transition hover:bg-[#dff4f8]"
+                  >
+                    <MessageCircle className="h-4 w-4 text-[#008ca0]" />
+                    <span>WhatsApp Desk</span>
+                  </a>
+
+                  <a
+                    href={phoneHref}
+                    className="inline-flex min-h-[52px] items-center justify-center gap-2 px-3 text-sm font-semibold text-[#4f667d] hover:text-[#0f366e]"
+                  >
+                    <Phone className="h-4 w-4 text-[#008ca0]" />
+                    <span className="tabular-nums">{siteConfig.phoneDisplay}</span>
+                  </a>
                 </div>
               </div>
 
-              <div className="relative min-h-[420px] overflow-hidden rounded-3xl border border-[#dde9ef] bg-[#0f366e] shadow-sm lg:col-span-5">
-                {leadDoctor?.image ? (
-                  <motion.div style={{ y: heroImgY }} className="relative h-full min-h-[460px] w-full">
-                    <Image
-                      src={leadDoctor.image}
-                      alt={`Dr. ${leadDoctor.name} — ${siteConfig.name}`}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 42vw"
-                      className="object-cover object-top"
-                    />
-                  </motion.div>
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#0f366e]" />
-                )}
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0f2540]/85 via-[#0f2540]/15 to-transparent" />
-
-                <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-3 rounded-2xl border border-white/20 bg-white/95 p-4 backdrop-blur-md">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold tracking-wider text-[#008ca0] uppercase">
-                      Lead Specialist
-                    </p>
-                    <p className="font-display truncate text-base font-bold text-[#0f366e]">
-                      Dr. {leadDoctor?.name}
-                    </p>
-                    <p className="truncate text-xs text-[#5d738a]">{leadDoctor?.title}</p>
-                  </div>
-                  <Link
-                    href={`/doctors/${leadDoctor?.slug}`}
-                    aria-label={`View Dr. ${leadDoctor?.name}`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0f366e] text-white transition hover:bg-[#008ca0]"
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
+              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#eaf1f6] pt-6">
+                <div className="rounded-2xl bg-[#f7fafc] p-4">
+                  <p className="font-display text-2xl font-bold text-[#0f366e] sm:text-3xl">
+                    {doctors.length}+
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-[#5d738a]">
+                    Licensed Specialists
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#f7fafc] p-4">
+                  <p className="font-display text-2xl font-bold text-[#0f366e] sm:text-3xl">
+                    10+
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-[#5d738a]">
+                    Direct Insurers
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#f7fafc] p-4">
+                  <p className="font-display text-2xl font-bold text-[#008ca0] sm:text-3xl">
+                    1-Stop
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-[#5d738a]">
+                    Consult, Lab &amp; Care
+                  </p>
                 </div>
               </div>
             </div>
@@ -380,7 +377,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 3. MAGAZINE-GRADE SPECIALIST SHOWCASE */}
+        {/* 3. SPECIALIST SHOWCASE */}
         <section id="doctors" className="border-t border-[#dde9ef] bg-[#f7fafc] py-16 sm:py-24">
           <div className="container-wide">
             <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -403,16 +400,19 @@ export default function HomePage() {
 
             <div className="mobile-snap-row sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible lg:grid-cols-3">
               {doctors.slice(0, 6).map((doc, idx) => {
-                const displayName = `Dr. ${doc.name}`;
+                const displayName = /^dr\.?\s+/i.test(doc.name) ? doc.name : `Dr. ${doc.name}`;
                 const initials = doc.name
                   .split(' ')
                   .map((p) => p[0])
                   .join('')
                   .slice(0, 2);
+                const photoSrc = resolveDoctorPhoto(doc);
+                const cardKey = doc.slug || `doc-${idx}`;
+                const safeSlug = doc.slug || cleanDoctorKey(doc.name) || 'specialist';
 
                 return (
                   <motion.article
-                    key={doc.slug}
+                    key={cardKey}
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
@@ -422,19 +422,20 @@ export default function HomePage() {
                     }`}
                   >
                     <Link
-                      href={`/doctors/${doc.slug}`}
+                      href={`/doctors/${safeSlug}`}
                       className={`relative overflow-hidden bg-[#eef7fa] ${
                         idx === 0
                           ? 'aspect-[4/5] lg:aspect-auto lg:w-1/2 lg:min-h-[340px]'
                           : 'aspect-[4/5]'
                       }`}
                     >
-                      {doc.image ? (
+                      {!brokenPhotos[cardKey] && photoSrc ? (
                         <Image
-                          src={doc.image}
+                          src={photoSrc}
                           alt={`${displayName} — ${doc.title}`}
                           fill
                           sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 33vw"
+                          onError={() => markPhotoBroken(cardKey)}
                           className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
@@ -453,7 +454,7 @@ export default function HomePage() {
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <h3 className="font-display text-xl font-bold text-[#0f366e]">
-                              <Link href={`/doctors/${doc.slug}`} className="hover:text-[#008ca0]">
+                              <Link href={`/doctors/${safeSlug}`} className="hover:text-[#008ca0]">
                                 {displayName}
                               </Link>
                             </h3>
@@ -475,13 +476,13 @@ export default function HomePage() {
 
                       <div className="mt-5 flex gap-2 border-t border-[#eef4f8] pt-4">
                         <Link
-                          href={`/doctors/${doc.slug}`}
+                          href={`/doctors/${safeSlug}`}
                           className="flex min-h-[40px] flex-1 items-center justify-center rounded-xl border border-[#dde9ef] text-xs font-semibold text-[#0f366e] hover:bg-[#f7fafc]"
                         >
                           Profile
                         </Link>
                         <Link
-                          href={`/book?doctor=${doc.slug}`}
+                          href={`/book?doctor=${safeSlug}`}
                           className="flex min-h-[40px] flex-1 items-center justify-center rounded-xl bg-[#0f366e] text-xs font-semibold text-white hover:bg-[#17488e]"
                         >
                           Book Visit
