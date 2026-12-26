@@ -30,6 +30,22 @@ interface DoctorProfileData {
   treatments: string[];
 }
 
+const PHOTO_BY_KEY: Record<string, string> = {
+  'aiswarya-shajeev': '/dr-aiswarya-shajeev.jpeg',
+  'amna-habib-hassan': '/dr-amna-habib-hassan.jpeg',
+  'asna-haroon': '/dr-asna-haroon.jpeg',
+  'dhanya': '/dr-dhanya.jpeg',
+  'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.jpeg',
+  'iffath': '/dr-iffath.jpeg',
+  'jibran': '/dr-jibran.jpeg',
+  'shameena-zahid': '/dr-shameena-zahid.jpeg',
+  'shamsunnisa-hasham': '/dr-shamsunnisa-hasham.jpeg',
+  'sharmeen-ishaque': '/dr-sharmeen-ishaque.jpeg',
+  'sheha-beegum': '/dr-sheha-beegum.jpeg',
+  'sneha-beegum': '/dr-sheha-beegum.jpeg',
+  'thasneem': '/dr-thasneem.jpeg',
+};
+
 function cleanSlug(raw: string): string {
   return decodeURIComponent(raw || '')
     .toLowerCase()
@@ -48,6 +64,19 @@ function toSafeImageSrc(rawPath: string): string {
   } catch {
     return encodeURI(rawPath.startsWith('/') ? rawPath : `/${rawPath}`);
   }
+}
+
+function resolveProfilePhoto(
+  rawImage: string | undefined,
+  slug: string,
+  name: string
+): string {
+  const slugKey = cleanSlug(slug);
+  const nameKey = cleanSlug(name);
+  if (slugKey && PHOTO_BY_KEY[slugKey]) return toSafeImageSrc(PHOTO_BY_KEY[slugKey]);
+  if (nameKey && PHOTO_BY_KEY[nameKey]) return toSafeImageSrc(PHOTO_BY_KEY[nameKey]);
+  if (rawImage && rawImage.trim()) return toSafeImageSrc(rawImage.trim());
+  return '/dr-sheha-beegum.jpeg';
 }
 
 function formatDisplayName(rawName: string, slug: string): string {
@@ -102,8 +131,10 @@ function getDoctorProfile(rawSlug: string): DoctorProfileData {
             'Follow-Up & Preventive Care',
           ];
 
+    const resolvedSlug = matched.slug || targetSlug;
+
     return {
-      slug: matched.slug || targetSlug,
+      slug: resolvedSlug,
       name: formatDisplayName(matched.name, targetSlug),
       title: matched.title || 'Specialist',
       specialty: matched.specialty || matched.title || 'Clinical Specialist',
@@ -111,7 +142,7 @@ function getDoctorProfile(rawSlug: string): DoctorProfileData {
       experience: expText,
       locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
       languages: langs,
-      photo: toSafeImageSrc(matched.image || ''),
+      photo: resolveProfilePhoto(matched.image, resolvedSlug, matched.name || targetSlug),
       treatments: items,
     };
   }
@@ -125,7 +156,7 @@ function getDoctorProfile(rawSlug: string): DoctorProfileData {
     experience: 'Experienced Clinician',
     locationLabel: `${siteConfig.address.area}, ${siteConfig.address.city}`,
     languages: 'English, Arabic',
-    photo: '',
+    photo: resolveProfilePhoto(undefined, targetSlug, targetSlug),
     treatments: [
       'Clinical Consultation & Diagnosis',
       'Personalized Treatment Planning',
@@ -144,9 +175,10 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }> | { slug: string };
 }): Promise<Metadata> {
-  const doc = getDoctorProfile(params.slug);
+  const resolvedParams = await params;
+  const doc = getDoctorProfile(resolvedParams.slug);
 
   return {
     title: `${doc.name} — ${doc.specialty} | ${siteConfig.name}`,
@@ -157,12 +189,13 @@ export async function generateMetadata({
   };
 }
 
-export default function DoctorProfilePage({
+export default async function DoctorProfilePage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }> | { slug: string };
 }) {
-  const doc = getDoctorProfile(params.slug);
+  const resolvedParams = await params;
+  const doc = getDoctorProfile(resolvedParams.slug);
 
   const bookingHref = doc.slug ? `/book?doctor=${encodeURIComponent(doc.slug)}` : '/book';
   const phoneHref = getPhoneHref(siteConfig.phone);
