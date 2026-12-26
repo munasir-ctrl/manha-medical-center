@@ -35,6 +35,8 @@ const PHOTO_BY_KEY: Record<string, string> = {
   'amna-habib-hassan': '/dr-amna-habib-hassan.jpeg',
   'asna-haroon': '/dr-asna-haroon.jpeg',
   'dhanya': '/dr-dhanya.jpeg',
+  'dhanya-kamalakshan': '/dr-dhanya.jpeg',
+  'dhanya-kamalakshan-belchada': '/dr-dhanya.jpeg',
   'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.jpeg',
   'iffath': '/dr-iffath.jpeg',
   'jibran': '/dr-jibran.jpeg',
@@ -73,8 +75,13 @@ function resolveProfilePhoto(
 ): string {
   const slugKey = cleanSlug(slug);
   const nameKey = cleanSlug(name);
+
   if (slugKey && PHOTO_BY_KEY[slugKey]) return toSafeImageSrc(PHOTO_BY_KEY[slugKey]);
   if (nameKey && PHOTO_BY_KEY[nameKey]) return toSafeImageSrc(PHOTO_BY_KEY[nameKey]);
+
+  const combined = `${slugKey} ${nameKey}`;
+  if (combined.includes('dhanya')) return '/dr-dhanya.jpeg';
+
   if (rawImage && rawImage.trim()) return toSafeImageSrc(rawImage.trim());
   return '/dr-sheha-beegum.jpeg';
 }
