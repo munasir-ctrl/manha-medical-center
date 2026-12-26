@@ -119,6 +119,11 @@ export default function FAQsPage() {
     { name: 'FAQs', url: '/faqs' },
   ];
 
+  const uiBreadcrumbs = [
+    { label: 'Home', href: '/' },
+    { label: 'FAQs' },
+  ];
+
   const allFaqs = faqGroups.flatMap((group) => group.items);
   const whatsappHref = getWhatsAppHref(
     `Hello ${siteConfig.name}, I have a question about the clinic.`
@@ -126,7 +131,9 @@ export default function FAQsPage() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-background">
-      <Breadcrumbs items={breadcrumbItems} />
+      <div className="container-wide pt-4">
+        <Breadcrumbs items={uiBreadcrumbs} />
+      </div>
 
       <main className="section-pad bg-radial-gradient relative flex-1">
         <div
