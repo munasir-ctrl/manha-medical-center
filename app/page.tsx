@@ -92,20 +92,32 @@ const INSURERS = [
   'FMC',
 ];
 
-const PHOTO_BY_KEY: Record<string, string> = {
-  'aiswarya-shajeev': '/Dr. Aiswarya Shajeev(GP Dentist).png',
-  'sheha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
-  'sneha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
-  'asna-haroon': '/Dr.asna-haroon-gp-dentist.png',
-  'jibran': '/Dr. Jibran(GP Dentist).png',
-  'shameena-zahid': '/Dr. Shameena Zahid(GP Dentist).png',
-  'shamsunnisa-hasham': '/Dr. Shamsunnisa Hasham(Hijama).png',
-  'sharmeen-ishaque': '/Dr. Sharmeen Ishaque(GP Dentist).png',
-  'thasneem': '/Dr. Thasneem(Orthodontist).png',
-  'amna-habib-hassan': '/Dr. Amna Habib Hassan-GP Doctor.png',
-  'heena-kauser-mohammed': '/Dr. Heena Kauser Mohammed-GP Doctor.png',
-  'iffath': '/Dr. Iffath-GP Doctor.png',
-  'dhanya': '/dr.dhanya.png',
+const PHOTO_BY_SLUG: Record<string, string> = {
+  'dr-sheha-beegum': '/dr-sheha-beegum.png',
+  'sheha-beegum': '/dr-sheha-beegum.png',
+  'sneha-beegum': '/dr-sheha-beegum.png',
+  'dr-aiswarya-shajeev': '/dr-aiswarya-shajeev.png',
+  'aiswarya-shajeev': '/dr-aiswarya-shajeev.png',
+  'dr-asna-haroon': '/dr-asna-haroon.png',
+  'asna-haroon': '/dr-asna-haroon.png',
+  'dr-jibran': '/dr-jibran.png',
+  'jibran': '/dr-jibran.png',
+  'dr-shameena-zahid': '/dr-shameena-zahid.png',
+  'shameena-zahid': '/dr-shameena-zahid.png',
+  'dr-shamsunnisa-hasham': '/dr-shamsunnisa-hasham.png',
+  'shamsunnisa-hasham': '/dr-shamsunnisa-hasham.png',
+  'dr-sharmeen-ishaque': '/dr-sharmeen-ishaque.png',
+  'sharmeen-ishaque': '/dr-sharmeen-ishaque.png',
+  'dr-thasneem': '/dr-thasneem.png',
+  'thasneem': '/dr-thasneem.png',
+  'dr-amna-habib-hassan': '/dr-amna-habib-hassan.png',
+  'amna-habib-hassan': '/dr-amna-habib-hassan.png',
+  'dr-heena-kauser-mohammed': '/dr-heena-kauser-mohammed.png',
+  'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.png',
+  'dr-iffath': '/dr-iffath.png',
+  'iffath': '/dr-iffath.png',
+  'dr-dhanya': '/dr-dhanya.png',
+  'dhanya': '/dr-dhanya.png',
 };
 
 function cleanDoctorKey(raw?: string): string {
@@ -119,16 +131,22 @@ function cleanDoctorKey(raw?: string): string {
 }
 
 function resolveDoctorPhoto(doc?: { slug?: string; name?: string; image?: string }): string {
-  if (!doc) return '/Dr. Sneha Beegum(GP Dentist).png';
+  if (!doc) return '/dr-sheha-beegum.png';
+
+  const rawSlug = String(doc.slug || '').toLowerCase().trim();
+  if (rawSlug && PHOTO_BY_SLUG[rawSlug]) return PHOTO_BY_SLUG[rawSlug];
+
   const slugKey = cleanDoctorKey(doc.slug);
+  if (slugKey && PHOTO_BY_SLUG[slugKey]) return PHOTO_BY_SLUG[slugKey];
+
   const nameKey = cleanDoctorKey(doc.name);
-  if (slugKey && PHOTO_BY_KEY[slugKey]) return PHOTO_BY_KEY[slugKey];
-  if (nameKey && PHOTO_BY_KEY[nameKey]) return PHOTO_BY_KEY[nameKey];
+  if (nameKey && PHOTO_BY_SLUG[nameKey]) return PHOTO_BY_SLUG[nameKey];
+
   if (doc.image && doc.image.trim()) {
     const normalized = doc.image.startsWith('/') ? doc.image : `/${doc.image}`;
     return encodeURI(normalized);
   }
-  return '/Dr. Sneha Beegum(GP Dentist).png';
+  return '/dr-sheha-beegum.png';
 }
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
