@@ -93,29 +93,29 @@ const INSURERS = [
 ];
 
 const PHOTO_BY_SLUG: Record<string, string> = {
-  'dr-sheha-beegum': '/dr-sheha-beegum.png',
-  'sheha-beegum': '/dr-sheha-beegum.png',
-  'sneha-beegum': '/dr-sheha-beegum.png',
-  'dr-aiswarya-shajeev': '/dr-aiswarya-shajeev.png',
-  'aiswarya-shajeev': '/dr-aiswarya-shajeev.png',
-  'dr-asna-haroon': '/dr-asna-haroon.png',
-  'asna-haroon': '/dr-asna-haroon.png',
-  'dr-jibran': '/dr-jibran.png',
-  'jibran': '/dr-jibran.png',
-  'dr-shameena-zahid': '/dr-shameena-zahid.png',
-  'shameena-zahid': '/dr-shameena-zahid.png',
-  'dr-shamsunnisa-hasham': '/dr-shamsunnisa-hasham.png',
-  'shamsunnisa-hasham': '/dr-shamsunnisa-hasham.png',
-  'dr-sharmeen-ishaque': '/dr-sharmeen-ishaque.png',
-  'sharmeen-ishaque': '/dr-sharmeen-ishaque.png',
-  'dr-thasneem': '/dr-thasneem.png',
-  'thasneem': '/dr-thasneem.png',
-  'dr-amna-habib-hassan': '/dr-amna-habib-hassan.png',
-  'amna-habib-hassan': '/dr-amna-habib-hassan.png',
-  'dr-heena-kauser-mohammed': '/dr-heena-kauser-mohammed.png',
-  'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.png',
-  'dr-iffath': '/dr-iffath.png',
-  'iffath': '/dr-iffath.png',
+  'dr-sheha-beegum': '/dr-sheha-beegum.jpeg',
+  'sheha-beegum': '/dr-sheha-beegum.jpeg',
+  'sneha-beegum': '/dr-sheha-beegum.jpeg',
+  'dr-aiswarya-shajeev': '/dr-aiswarya-shajeev.jpeg',
+  'aiswarya-shajeev': '/dr-aiswarya-shajeev.jpeg',
+  'dr-asna-haroon': '/dr-asna-haroon.jpeg',
+  'asna-haroon': '/dr-asna-haroon.jpeg',
+  'dr-jibran': '/dr-jibran.jpeg',
+  'jibran': '/dr-jibran.jpeg',
+  'dr-shameena-zahid': '/dr-shameena-zahid.jpeg',
+  'shameena-zahid': '/dr-shameena-zahid.jpeg',
+  'dr-shamsunnisa-hasham': '/dr-shamsunnisa-hasham.jpeg',
+  'shamsunnisa-hasham': '/dr-shamsunnisa-hasham.jpeg',
+  'dr-sharmeen-ishaque': '/dr-sharmeen-ishaque.jpeg',
+  'sharmeen-ishaque': '/dr-sharmeen-ishaque.jpeg',
+  'dr-thasneem': '/dr-thasneem.jpeg',
+  'thasneem': '/dr-thasneem.jpeg',
+  'dr-amna-habib-hassan': '/dr-amna-habib-hassan.jpeg',
+  'amna-habib-hassan': '/dr-amna-habib-hassan.jpeg',
+  'dr-heena-kauser-mohammed': '/dr-heena-kauser-mohammed.jpeg',
+  'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.jpeg',
+  'dr-iffath': '/dr-iffath.jpeg',
+  'iffath': '/dr-iffath.jpeg',
   'dr-dhanya': '/dr-dhanya.png',
   'dhanya': '/dr-dhanya.png',
 };
@@ -131,7 +131,7 @@ function cleanDoctorKey(raw?: string): string {
 }
 
 function resolveDoctorPhoto(doc?: { slug?: string; name?: string; image?: string }): string {
-  if (!doc) return '/dr-sheha-beegum.png';
+  if (!doc) return '/dr-sheha-beegum.jpeg';
 
   const rawSlug = String(doc.slug || '').toLowerCase().trim();
   if (rawSlug && PHOTO_BY_SLUG[rawSlug]) return PHOTO_BY_SLUG[rawSlug];
@@ -146,7 +146,7 @@ function resolveDoctorPhoto(doc?: { slug?: string; name?: string; image?: string
     const normalized = doc.image.startsWith('/') ? doc.image : `/${doc.image}`;
     return encodeURI(normalized);
   }
-  return '/dr-sheha-beegum.png';
+  return '/dr-sheha-beegum.jpeg';
 }
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];

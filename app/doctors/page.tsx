@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, Suspense } from 'react';
+import { useEffect, useMemo, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -22,19 +22,19 @@ interface DirectoryDoctor {
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const PHOTO_BY_KEY: Record<string, string> = {
-  'aiswarya-shajeev': '/dr-aiswarya-shajeev.png',
-  'sheha-beegum': '/dr-sheha-beegum.png',
-  'sneha-beegum': '/dr-sheha-beegum.png',
-  'asna-haroon': '/dr-asna-haroon.png',
-  'jibran': '/dr-jibran.png',
-  'shameena-zahid': '/dr-shameena-zahid.png',
-  'sharmeen-ishaque': '/dr-sharmeen-ishaque.png',
-  'thasneem': '/dr-thasneem.png',
-  'shamsunnisa-hasham': '/dr-shamsunnisa-hasham.png',
-  'amna-habib-hassan': '/dr-amna-habib-hassan.png',
-  'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.png',
-  'iffath': '/dr-iffath.png',
+  'aiswarya-shajeev': '/dr-aiswarya-shajeev.jpeg',
+  'amna-habib-hassan': '/dr-amna-habib-hassan.jpeg',
+  'asna-haroon': '/dr-asna-haroon.jpeg',
   'dhanya': '/dr-dhanya.png',
+  'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.jpeg',
+  'iffath': '/dr-iffath.jpeg',
+  'jibran': '/dr-jibran.jpeg',
+  'shameena-zahid': '/dr-shameena-zahid.jpeg',
+  'shamsunnisa-hasham': '/dr-shamsunnisa-hasham.jpeg',
+  'sharmeen-ishaque': '/dr-sharmeen-ishaque.jpeg',
+  'sheha-beegum': '/dr-sheha-beegum.jpeg',
+  'sneha-beegum': '/dr-sheha-beegum.jpeg',
+  'thasneem': '/dr-thasneem.jpeg',
 };
 
 const FALLBACK_DOCTORS: DirectoryDoctor[] = [
@@ -44,7 +44,7 @@ const FALLBACK_DOCTORS: DirectoryDoctor[] = [
     specialty: 'General Practitioner Dentist',
     qualification: 'BDS',
     experience: '8+ yrs',
-    photo: '/dr-sheha-beegum.png',
+    photo: '/dr-sheha-beegum.jpeg',
   },
   {
     slug: 'dr-aiswarya-shajeev',
@@ -52,7 +52,7 @@ const FALLBACK_DOCTORS: DirectoryDoctor[] = [
     specialty: 'General Dentist',
     qualification: 'BDS',
     experience: '8+ yrs',
-    photo: '/dr-aiswarya-shajeev.png',
+    photo: '/dr-aiswarya-shajeev.jpeg',
   },
 ];
 
@@ -89,14 +89,18 @@ function resolveDoctorPhoto(item: unknown, slug: string, name: string): string {
 
   const explicitPhoto = readStringField(item, ['photo', 'image', 'avatar', 'portrait'], '');
   if (explicitPhoto) {
-    const normalized = explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
-    return normalized;
+    return explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
   }
-  return '/dr-sheha-beegum.png';
+  return '/dr-sheha-beegum.jpeg';
 }
 
 function DoctorCard({ doc, index }: { doc: DirectoryDoctor; index: number }) {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [doc.photo]);
+
   const src = !imgError && doc.photo ? encodeURI(doc.photo) : '';
   const displayName = /^dr\.?\s+/i.test(doc.name) ? doc.name : `Dr. ${doc.name}`;
   const safeSlug = doc.slug || 'specialist';
