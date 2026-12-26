@@ -22,36 +22,37 @@ interface DirectoryDoctor {
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const PHOTO_BY_KEY: Record<string, string> = {
-  'aiswarya-shajeev': '/Dr. Aiswarya Shajeev(GP Dentist).png',
-  'sheha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
-  'sneha-beegum': '/Dr. Sneha Beegum(GP Dentist).png',
-  'asna-haroon': '/Dr.asna-haroon-gp-dentist.png',
-  'jibran': '/Dr. Jibran(GP Dentist).png',
-  'shameena-zahid': '/Dr. Shameena Zahid(GP Dentist).png',
-  'sharmeen-ishaque': '/Dr. Sharmeen Ishaque(GP Dentist).png',
-  'thasneem': '/Dr. Thasneem(Orthodontist).png',
-  'shamsunnisa-hasham': '/Dr. Shamsunnisa Hasham(Hijama).png',
-  'amna-habib-hassan': '/Dr. Amna Habib Hassan-GP Doctor.png',
-  'heena-kauser-mohammed': '/Dr. Heena Kauser Mohammed-GP Doctor.png',
-  'iffath': '/Dr. Iffath-GP Doctor.png',
+  'aiswarya-shajeev': '/dr-aiswarya-shajeev.png',
+  'sheha-beegum': '/dr-sheha-beegum.png',
+  'sneha-beegum': '/dr-sheha-beegum.png',
+  'asna-haroon': '/dr-asna-haroon.png',
+  'jibran': '/dr-jibran.png',
+  'shameena-zahid': '/dr-shameena-zahid.png',
+  'sharmeen-ishaque': '/dr-sharmeen-ishaque.png',
+  'thasneem': '/dr-thasneem.png',
+  'shamsunnisa-hasham': '/dr-shamsunnisa-hasham.png',
+  'amna-habib-hassan': '/dr-amna-habib-hassan.png',
+  'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.png',
+  'iffath': '/dr-iffath.png',
+  'dhanya': '/dr-dhanya.png',
 };
 
 const FALLBACK_DOCTORS: DirectoryDoctor[] = [
   {
-    slug: 'sheha-beegum',
+    slug: 'dr-sheha-beegum',
     name: 'Dr. Sheha Beegum',
     specialty: 'General Practitioner Dentist',
     qualification: 'BDS',
     experience: '8+ yrs',
-    photo: '/Dr. Sneha Beegum(GP Dentist).png',
+    photo: '/dr-sheha-beegum.png',
   },
   {
-    slug: 'aiswarya-shajeev',
+    slug: 'dr-aiswarya-shajeev',
     name: 'Dr. Aiswarya Shajeev',
     specialty: 'General Dentist',
     qualification: 'BDS',
     experience: '8+ yrs',
-    photo: '/Dr. Aiswarya Shajeev(GP Dentist).png',
+    photo: '/dr-aiswarya-shajeev.png',
   },
 ];
 
@@ -81,15 +82,17 @@ function readStringField(item: unknown, keys: string[], fallback: string): strin
 }
 
 function resolveDoctorPhoto(item: unknown, slug: string, name: string): string {
+  const slugKey = cleanSlug(slug);
   const nameKey = cleanSlug(name);
-  if (PHOTO_BY_KEY[slug]) return PHOTO_BY_KEY[slug];
+  if (PHOTO_BY_KEY[slugKey]) return PHOTO_BY_KEY[slugKey];
   if (PHOTO_BY_KEY[nameKey]) return PHOTO_BY_KEY[nameKey];
 
   const explicitPhoto = readStringField(item, ['photo', 'image', 'avatar', 'portrait'], '');
   if (explicitPhoto) {
-    return explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
+    const normalized = explicitPhoto.startsWith('/') ? explicitPhoto : `/${explicitPhoto}`;
+    return normalized;
   }
-  return '';
+  return '/dr-sheha-beegum.png';
 }
 
 function DoctorCard({ doc, index }: { doc: DirectoryDoctor; index: number }) {
@@ -210,8 +213,9 @@ function DoctorsDirectoryContent() {
     }
 
     for (const extra of FALLBACK_DOCTORS) {
-      if (!existingSlugs.has(extra.slug)) {
-        existingSlugs.add(extra.slug);
+      const extraKey = cleanSlug(extra.slug);
+      if (!existingSlugs.has(extraKey)) {
+        existingSlugs.add(extraKey);
         merged.push(extra);
       }
     }
