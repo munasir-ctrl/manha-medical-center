@@ -2,17 +2,13 @@ import './globals.css';
 import { Suspense } from 'react';
 import Script from 'next/script';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { FloatingActions } from '@/components/floating-actions';
-<<<<<<< HEAD
 import { WhatsAppTracker } from '@/components/whatsapp-tracker';
-=======
 import { AnalyticsTracker } from '@/components/analytics-tracker';
->>>>>>> 59cc86ef4d36beb72d0387cff1aa2427f1080cf8
 import { LanguageProvider } from '@/context/LanguageContext';
 import { siteConfig } from '@/lib/site';
 import { organizationSchema, serializeJsonLd } from '@/lib/schema';
@@ -128,43 +124,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${jakartaSans.variable} ${ibmArabic.variable} overflow-x-clip scroll-smooth`}
       suppressHydrationWarning
     >
-<<<<<<< HEAD
       <body className="min-h-[100dvh] w-full overflow-x-clip bg-[#f4faff] font-sans text-[#07264d] antialiased selection:bg-[#00c6ff]/25 selection:text-[#05336b]">
         {/* Google Analytics 4 (All Pages) */}
-=======
-      <body className="min-h-[100dvh] w-full overflow-x-clip bg-white font-sans text-[#0f2540] antialiased selection:bg-[#2cc4d3]/25">
->>>>>>> 59cc86ef4d36beb72d0387cff1aa2427f1080cf8
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"
         />
-<<<<<<< HEAD
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            window.gtag = gtag;
-=======
         <Script id="google-analytics-init" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
->>>>>>> 59cc86ef4d36beb72d0387cff1aa2427f1080cf8
+            window.gtag = gtag;
             gtag('js', new Date());
             gtag('config', '${GA_MEASUREMENT_ID}', {
               page_path: window.location.pathname,
             });
           `}
         </Script>
-<<<<<<< HEAD
 
         <WhatsAppTracker />
-
-=======
         <Suspense fallback={null}>
           <AnalyticsTracker measurementId={GA_MEASUREMENT_ID} />
         </Suspense>
->>>>>>> 59cc86ef4d36beb72d0387cff1aa2427f1080cf8
+
         <LanguageProvider>
           <ThemeProvider>
             <a
