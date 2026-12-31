@@ -1,13 +1,18 @@
 import './globals.css';
+import { Suspense } from 'react';
+import Script from 'next/script';
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { FloatingActions } from '@/components/floating-actions';
+import { AnalyticsTracker } from '@/components/analytics-tracker';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { siteConfig } from '@/lib/site';
 import { organizationSchema, serializeJsonLd } from '@/lib/schema';
+
+const GA_MEASUREMENT_ID = 'G-MY7NRQP0R9';
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -119,6 +124,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="min-h-[100dvh] w-full overflow-x-clip bg-white font-sans text-[#0f2540] antialiased selection:bg-[#2cc4d3]/25">
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GA_MEASUREMENT_ID}', {
+              page_path: window.location.pathname,
+            });
+          `}
+        </Script>
+        <Suspense fallback={null}>
+          <AnalyticsTracker measurementId={GA_MEASUREMENT_ID} />
+        </Suspense>
         <LanguageProvider>
           <ThemeProvider>
             <a
@@ -143,3 +165,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+```[cite: 2]
