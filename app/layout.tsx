@@ -165,4 +165,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
-```[cite: 2]
