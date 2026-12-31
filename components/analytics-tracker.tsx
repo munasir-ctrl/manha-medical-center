@@ -5,7 +5,11 @@ import { usePathname, useSearchParams } from 'next/navigation';
 
 declare global {
   interface Window {
-    gtag?: (...args: unknown[]) => void;
+    gtag?: (
+      command: 'event' | 'config' | 'js',
+      targetId: string | Date,
+      config?: Record<string, unknown>
+    ) => void;
     dataLayer?: unknown[];
   }
 }
