@@ -267,7 +267,7 @@ export default function HomePage() {
 
   return (
     <SmoothScroll>
-      <div className="min-h-screen bg-[#f2f8ff] pb-24 text-[#052042] antialiased md:pb-0">
+      <div className="min-h-screen w-full overflow-x-clip bg-[#f2f8ff] pb-24 text-[#052042] antialiased md:pb-0">
         {/* Top Royal + Gold Scroll Bar */}
         <motion.div
           style={{ scaleX: smoothProgress }}
@@ -279,10 +279,10 @@ export default function HomePage() {
         <section
           ref={heroRef}
           id="book-visit"
-          className="bg-royal-glow relative overflow-hidden border-b border-[#e5d49c]/70"
+          className="bg-royal-glow relative overflow-x-clip border-b border-[#e5d49c]/70"
         >
-          <div className="container-wide relative z-10 py-6 sm:py-14 lg:py-18">
-            <div className="royal-gold-frame relative overflow-hidden rounded-[1.75rem] p-4 sm:rounded-[2.25rem] sm:p-9 lg:p-11">
+          <div className="container-wide relative z-10 py-5 sm:py-12 lg:py-16">
+            <div className="royal-gold-frame relative overflow-hidden rounded-[1.5rem] p-4 sm:rounded-[2.25rem] sm:p-8 lg:p-10">
               <div
                 className="gold-ribbon-top pointer-events-none absolute top-0 right-0 left-0 h-1.5"
                 aria-hidden="true"
@@ -290,19 +290,23 @@ export default function HomePage() {
 
               <div className="grid items-center gap-6 sm:gap-9 lg:grid-cols-12">
                 {/* Left: Brand & Value */}
-                <div className="lg:col-span-7">
+                <div className="min-w-0 lg:col-span-7">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e7d8a6]/75 pb-3.5">
-                    <span className="royal-gold-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold tracking-wider text-[#04244d] uppercase sm:px-4 sm:text-xs">
-                      <Award className="h-3.5 w-3.5 text-[#b88f1d]" />
-                      {siteConfig.address.area}, {siteConfig.address.city}
+                    <span className="royal-gold-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold tracking-wider text-[#04244d] uppercase sm:px-4 sm:text-xs">
+                      <Award className="h-3.5 w-3.5 shrink-0 text-[#b88f1d]" />
+                      <span className="truncate">
+                        {siteConfig.address.area}, {siteConfig.address.city}
+                      </span>
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#385b80] tabular-nums sm:text-xs">
-                      <Clock className="h-3.5 w-3.5 text-[#b88f1d]" />
-                      {siteConfig.days} • {siteConfig.time}
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#b88f1d]" />
+                      <span>
+                        {siteConfig.days} • {siteConfig.time}
+                      </span>
                     </span>
                   </div>
 
-                  <h1 className="font-display mt-4 max-w-3xl text-[1.85rem] font-extrabold leading-[1.08] tracking-tight text-[#04244d] sm:mt-6 sm:text-5xl lg:text-[3.5rem]">
+                  <h1 className="font-display mt-4 max-w-3xl text-2xl font-extrabold leading-[1.12] tracking-tight text-[#04244d] sm:mt-6 sm:text-5xl lg:text-[3.4rem]">
                     Specialist Medical,{' '}
                     <span className="text-gradient">Dental &amp; Diagnostic</span> Care.
                   </h1>
@@ -312,16 +316,16 @@ export default function HomePage() {
                     general medicine, and Hijama therapy in one clinic in Sharjah.
                   </p>
 
-                  <div className="mt-5 flex flex-col gap-2 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                  <div className="mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                     <a
                       href="#doctors"
-                      className="bg-brand-gradient inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-[#f3d98b]/55 px-6 text-sm font-bold text-white shadow-[0_14px_30px_-8px_rgba(10,88,184,0.55)] transition-all hover:-translate-y-0.5 hover:brightness-110 sm:min-h-[52px] sm:px-7"
+                      className="bg-brand-gradient inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-[#f3d98b]/55 px-6 text-sm font-bold text-white shadow-[0_14px_30px_-8px_rgba(10,88,184,0.55)] transition-all hover:-translate-y-0.5 hover:brightness-110 sm:min-h-[52px] sm:w-auto sm:px-7"
                     >
                       <span>Meet Our Doctors</span>
                       <ArrowRight className="h-4 w-4 text-[#f5e29c]" />
                     </a>
 
-                    <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+                    <div className="grid grid-cols-1 gap-2 sm:flex sm:gap-3">
                       <a
                         href={directWhatsApp}
                         target="_blank"
@@ -344,7 +348,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#e7d8a6]/75 pt-4 sm:mt-8 sm:gap-3 sm:pt-5">
-                    <div className="royal-gold-pill rounded-xl p-2.5 text-center sm:rounded-2xl sm:p-4 sm:text-left">
+                    <div className="royal-gold-pill min-w-0 rounded-xl p-2.5 text-center sm:rounded-2xl sm:p-4 sm:text-left">
                       <p className="font-display text-gradient text-lg font-extrabold sm:text-3xl">
                         {doctors.length}+
                       </p>
@@ -352,7 +356,7 @@ export default function HomePage() {
                         Specialists
                       </p>
                     </div>
-                    <div className="royal-gold-pill rounded-xl p-2.5 text-center sm:rounded-2xl sm:p-4 sm:text-left">
+                    <div className="royal-gold-pill min-w-0 rounded-xl p-2.5 text-center sm:rounded-2xl sm:p-4 sm:text-left">
                       <p className="font-display text-gradient text-lg font-extrabold sm:text-3xl">
                         10+
                       </p>
@@ -360,7 +364,7 @@ export default function HomePage() {
                         Insurers
                       </p>
                     </div>
-                    <div className="royal-gold-pill rounded-xl p-2.5 text-center sm:rounded-2xl sm:p-4 sm:text-left">
+                    <div className="royal-gold-pill min-w-0 rounded-xl p-2.5 text-center sm:rounded-2xl sm:p-4 sm:text-left">
                       <p className="font-display text-gradient text-lg font-extrabold sm:text-3xl">
                         1-Stop
                       </p>
@@ -372,22 +376,22 @@ export default function HomePage() {
                 </div>
 
                 {/* Right: Booking Form Inside Hero */}
-                <div className="lg:col-span-5">
+                <div className="min-w-0 lg:col-span-5">
                   <form
                     onSubmit={handleQuickBooking}
-                    className="royal-gold-dark relative overflow-hidden rounded-[1.5rem] p-4.5 text-white shadow-2xl sm:rounded-[2rem] sm:p-7"
+                    className="royal-gold-dark relative overflow-hidden rounded-[1.5rem] p-4 text-white shadow-2xl sm:rounded-[2rem] sm:p-7"
                   >
                     <div className="mb-3.5 flex items-center justify-between border-b border-white/15 pb-3 sm:mb-5 sm:pb-4">
-                      <div>
+                      <div className="min-w-0">
                         <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold tracking-widest text-[#f5e29c] uppercase sm:text-[11px]">
-                          <CalendarCheck className="h-3.5 w-3.5" />
+                          <CalendarCheck className="h-3.5 w-3.5 shrink-0" />
                           Clinic Reception
                         </span>
                         <h2 className="font-display mt-0.5 text-lg font-extrabold text-white sm:text-xl">
                           Book Appointment
                         </h2>
                       </div>
-                      <ShieldCheck className="h-5 w-5 text-[#f5e29c] sm:h-6 sm:w-6" />
+                      <ShieldCheck className="h-5 w-5 shrink-0 text-[#f5e29c] sm:h-6 sm:w-6" />
                     </div>
 
                     <div className="space-y-2.5 sm:space-y-3.5">
@@ -420,7 +424,7 @@ export default function HomePage() {
                           placeholder="Patient name"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="min-h-[46px] w-full rounded-xl border border-white/20 bg-white/10 px-3.5 text-base font-semibold text-white placeholder:text-sky-200/75 focus:border-[#f5e29c] focus:bg-white/15 focus:outline-none sm:min-h-[48px] sm:px-4 sm:text-sm"
+                          className="min-h-[46px] w-full min-w-0 rounded-xl border border-white/20 bg-white/10 px-3.5 text-base font-semibold text-white placeholder:text-sky-200/75 focus:border-[#f5e29c] focus:bg-white/15 focus:outline-none sm:min-h-[48px] sm:px-4 sm:text-sm"
                         />
                         <input
                           type="tel"
@@ -428,7 +432,7 @@ export default function HomePage() {
                           placeholder="+971 50 123 4567 *"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          className="min-h-[46px] w-full rounded-xl border border-white/20 bg-white/10 px-3.5 text-base font-semibold text-white placeholder:text-sky-200/75 focus:border-[#f5e29c] focus:bg-white/15 focus:outline-none sm:min-h-[48px] sm:px-4 sm:text-sm"
+                          className="min-h-[46px] w-full min-w-0 rounded-xl border border-white/20 bg-white/10 px-3.5 text-base font-semibold text-white placeholder:text-sky-200/75 focus:border-[#f5e29c] focus:bg-white/15 focus:outline-none sm:min-h-[48px] sm:px-4 sm:text-sm"
                         />
                       </div>
 
@@ -673,7 +677,7 @@ export default function HomePage() {
                       />
                     </div>
 
-                    <div className="flex flex-1 flex-col justify-between p-4.5 pt-2 sm:p-6 sm:pt-2">
+                    <div className="flex flex-1 flex-col justify-between p-5 pt-2 sm:p-6 sm:pt-2">
                       <div>
                         <p className="text-[10px] font-extrabold tracking-[0.18em] text-[#f5e29c] uppercase">
                           {item.category}
@@ -768,7 +772,7 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: EASE }}
-              className="royal-gold-frame relative mt-5 grid gap-6 overflow-hidden rounded-[1.5rem] p-4.5 sm:mt-6 sm:gap-8 sm:rounded-[2.25rem] sm:p-10 lg:grid-cols-12 lg:items-center"
+              className="royal-gold-frame relative mt-5 grid gap-6 overflow-hidden rounded-[1.5rem] p-4 sm:mt-6 sm:gap-8 sm:rounded-[2.25rem] sm:p-10 lg:grid-cols-12 lg:items-center"
             >
               <div
                 className="gold-ribbon-top pointer-events-none absolute top-0 right-0 left-0 h-1"
@@ -802,7 +806,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="royal-gold-pill rounded-2xl p-4.5 shadow-sm sm:p-6 lg:col-span-5">
+              <div className="royal-gold-pill rounded-2xl p-4 shadow-sm sm:p-6 lg:col-span-5">
                 <p className="text-[11px] font-extrabold tracking-wider text-[#0a68c7] uppercase sm:text-xs">
                   What Patients Expect
                 </p>
