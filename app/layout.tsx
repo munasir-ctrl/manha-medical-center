@@ -1,13 +1,17 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { FloatingActions } from '@/components/floating-actions';
+import { WhatsAppTracker } from '@/components/whatsapp-tracker';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { siteConfig } from '@/lib/site';
 import { organizationSchema, serializeJsonLd } from '@/lib/schema';
+
+const GA_MEASUREMENT_ID = 'G-MY7NRQP0R9';
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -31,8 +35,8 @@ export const metadata: Metadata = {
     viewportFit: 'cover',
   },
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#0f366e' },
-    { media: '(prefers-color-scheme: dark)', color: '#07162b' },
+    { media: '(prefers-color-scheme: light)', color: '#05336b' },
+    { media: '(prefers-color-scheme: dark)', color: '#051428' },
   ],
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -118,12 +122,31 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${jakartaSans.variable} ${ibmArabic.variable} overflow-x-clip scroll-smooth`}
       suppressHydrationWarning
     >
-      <body className="min-h-[100dvh] w-full overflow-x-clip bg-white font-sans text-[#0f2540] antialiased selection:bg-[#2cc4d3]/25">
+      <body className="min-h-[100dvh] w-full overflow-x-clip bg-[#f4faff] font-sans text-[#07264d] antialiased selection:bg-[#00c6ff]/25 selection:text-[#05336b]">
+        {/* Google Analytics 4 (All Pages) */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', '${GA_MEASUREMENT_ID}', {
+              page_path: window.location.pathname,
+            });
+          `}
+        </Script>
+
+        <WhatsAppTracker />
+
         <LanguageProvider>
           <ThemeProvider>
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:min-h-[44px] focus:rounded-lg focus:bg-[#0f366e] focus:px-4 focus:py-2.5 focus:text-sm font-semibold focus:text-white focus:shadow-lg"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:min-h-[44px] focus:rounded-xl focus:bg-gradient-to-r focus:from-[#05336b] focus:to-[#0077c8] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg"
             >
               Skip to content
             </a>

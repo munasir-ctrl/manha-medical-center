@@ -25,7 +25,9 @@ const PHOTO_BY_KEY: Record<string, string> = {
   'aiswarya-shajeev': '/dr-aiswarya-shajeev.jpeg',
   'amna-habib-hassan': '/dr-amna-habib-hassan.jpeg',
   'asna-haroon': '/dr-asna-haroon.jpeg',
-  'dhanya': '/dr-dhanya.png',
+  'dhanya': '/dr-dhanya.jpeg',
+  'dhanya-kamalakshan': '/dr-dhanya.jpeg',
+  'dhanya-kamalakshan-belchada': '/dr-dhanya.jpeg',
   'heena-kauser-mohammed': '/dr-heena-kauser-mohammed.jpeg',
   'iffath': '/dr-iffath.jpeg',
   'jibran': '/dr-jibran.jpeg',
@@ -86,6 +88,9 @@ function resolveDoctorPhoto(item: unknown, slug: string, name: string): string {
   const nameKey = cleanSlug(name);
   if (PHOTO_BY_KEY[slugKey]) return PHOTO_BY_KEY[slugKey];
   if (PHOTO_BY_KEY[nameKey]) return PHOTO_BY_KEY[nameKey];
+
+  const combined = `${slugKey} ${nameKey}`;
+  if (combined.includes('dhanya')) return '/dr-dhanya.jpeg';
 
   const explicitPhoto = readStringField(item, ['photo', 'image', 'avatar', 'portrait'], '');
   if (explicitPhoto) {

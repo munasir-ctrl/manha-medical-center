@@ -4,11 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
+  Award,
   Check,
   MessageCircle,
   ShieldCheck,
   CheckCircle2,
   ArrowRight,
+  Clock,
   Phone,
 } from 'lucide-react';
 import { SmoothScroll } from '@/components/smooth-scroll';
@@ -71,56 +73,71 @@ export default function HealthPackagesPage() {
 
   return (
     <SmoothScroll>
-      <div className="min-h-screen bg-white pb-20 text-[#0f2540] antialiased md:pb-0">
-        {/* Header */}
-        <section className="border-b border-[#dde9ef] bg-gradient-to-b from-[#f3f8fb] to-white">
-          <div className="container-wide py-12 sm:py-16">
-            <nav
-              aria-label="Breadcrumb"
-              className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#5d738a]"
-            >
-              {breadcrumbItems.map((c, idx) => (
-                <span key={c.url} className="inline-flex items-center gap-2">
-                  {idx > 0 && <span>/</span>}
-                  {idx === breadcrumbItems.length - 1 ? (
-                    <span className="font-semibold text-[#0f366e]">{c.name}</span>
-                  ) : (
-                    <Link href={c.url} className="hover:text-[#008ca0]">
-                      {c.name}
-                    </Link>
-                  )}
-                </span>
-              ))}
-            </nav>
+      <div className="min-h-screen bg-[#f2f8ff] pb-24 text-[#052042] antialiased md:pb-0">
+        {/* Royal Gold-Trimmed Header */}
+        <section className="bg-royal-glow relative overflow-hidden border-b border-[#e5d49c]/70">
+          <div className="container-wide relative z-10 py-8 sm:py-14">
+            <div className="royal-gold-frame relative overflow-hidden rounded-[1.75rem] p-5 sm:rounded-[2.25rem] sm:p-9">
+              <div
+                className="gold-ribbon-top pointer-events-none absolute top-0 right-0 left-0 h-1.5"
+                aria-hidden="true"
+              />
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: EASE }}
-              className="max-w-3xl"
-            >
-              <p className="text-xs font-bold tracking-widest text-[#008ca0] uppercase">
-                Services &amp; Packages • {siteConfig.address.city}
-              </p>
-              <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#0f366e] sm:text-5xl">
-                Preventive Panels &amp; Clinical Care
-              </h1>
-              <p className="mt-4 text-base leading-relaxed text-[#4f667d] sm:text-lg">
-                Curated wellness laboratory panels, Hijama therapy, women&apos;s health screenings,
-                and dental services at {siteConfig.name} in {siteConfig.address.area},{' '}
-                {siteConfig.address.city}.
-              </p>
-            </motion.div>
+              <nav
+                aria-label="Breadcrumb"
+                className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[#385b80]"
+              >
+                {breadcrumbItems.map((c, idx) => (
+                  <span key={c.url} className="inline-flex items-center gap-2">
+                    {idx > 0 && <span>/</span>}
+                    {idx === breadcrumbItems.length - 1 ? (
+                      <span className="font-bold text-[#04244d]">{c.name}</span>
+                    ) : (
+                      <Link href={c.url} className="hover:text-[#0a68c7]">
+                        {c.name}
+                      </Link>
+                    )}
+                  </span>
+                ))}
+              </nav>
+
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#e7d8a6]/75 pb-3.5">
+                <span className="royal-gold-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[10px] font-bold tracking-wider text-[#04244d] uppercase sm:text-xs">
+                  <Award className="h-3.5 w-3.5 text-[#b88f1d]" aria-hidden="true" />
+                  Services &amp; Packages • {siteConfig.address.city}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#385b80] tabular-nums">
+                  <Clock className="h-3.5 w-3.5 text-[#b88f1d]" aria-hidden="true" />
+                  {siteConfig.days} • {siteConfig.time}
+                </span>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, ease: EASE }}
+                className="max-w-3xl"
+              >
+                <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#04244d] sm:text-5xl">
+                  Preventive Panels &amp; <span className="text-gradient">Clinical Care</span>
+                </h1>
+                <p className="mt-3.5 text-sm leading-relaxed text-[#385b80] sm:text-lg">
+                  Curated wellness laboratory panels, Hijama therapy, women&apos;s health screenings,
+                  and dental services at {siteConfig.name} in {siteConfig.address.area},{' '}
+                  {siteConfig.address.city}.
+                </p>
+              </motion.div>
+            </div>
           </div>
         </section>
 
         {/* Main Content */}
-        <main className="container-wide py-12 sm:py-16">
+        <main className="container-wide py-10 sm:py-16">
           {/* Category Filter Pills */}
           <div
             role="tablist"
             aria-label="Filter health packages by category"
-            className="mobile-snap-row mb-10 justify-start gap-2 sm:mb-12 sm:flex-wrap sm:justify-center sm:overflow-visible"
+            className="mobile-snap-row mb-8 justify-start gap-2 sm:mb-12 sm:flex-wrap sm:justify-center sm:overflow-visible"
           >
             {categories.map((category) => {
               const active = selectedCategory === category;
@@ -132,10 +149,10 @@ export default function HealthPackagesPage() {
                   aria-selected={active}
                   onClick={() => setSelectedCategory(category)}
                   className={cn(
-                    'min-h-[44px] shrink-0 snap-start rounded-full px-5 text-sm font-semibold transition-all duration-200 active:scale-[0.98]',
+                    'min-h-[42px] shrink-0 snap-start rounded-full px-4 text-xs font-bold transition-all duration-200 active:scale-[0.98] sm:min-h-[44px] sm:px-5 sm:text-sm',
                     active
-                      ? 'bg-[#0f366e] text-white shadow-sm'
-                      : 'border border-[#dde9ef] bg-[#f7fafc] text-[#4f667d] hover:border-[#2cc4d3] hover:text-[#0f366e]'
+                      ? 'bg-brand-gradient border border-[#f3d98b]/60 text-white shadow-sm'
+                      : 'royal-gold-pill bg-white text-[#385b80] hover:text-[#04244d]'
                   )}
                 >
                   {category}
@@ -145,7 +162,7 @@ export default function HealthPackagesPage() {
           </div>
 
           {/* Packages Grid */}
-          <div className="mb-16 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mb-14 grid items-stretch gap-4 sm:grid-cols-2 sm:gap-6 lg:mb-16 lg:grid-cols-3">
             {filteredPackages.map((pkg, idx) => {
               const whatsappUrl = getWhatsAppHref(
                 `Hello ${siteConfig.name}, I would like to inquire about "${pkg.name}". Please share availability and next steps.`
@@ -160,36 +177,37 @@ export default function HealthPackagesPage() {
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.5, delay: (idx % 3) * 0.05, ease: EASE }}
                   className={cn(
-                    'card-hover relative flex flex-col rounded-2xl border bg-white p-6 sm:p-7',
-                    pkg.popular
-                      ? 'border-[#2cc4d3] ring-1 ring-[#2cc4d3]/30'
-                      : 'border-[#dde9ef]'
+                    'card-hover relative flex flex-col rounded-2xl p-5 sm:rounded-3xl sm:p-7',
+                    pkg.popular ? 'royal-gold-frame' : 'royal-gold-pill bg-white'
                   )}
                 >
                   {pkg.popular && (
-                    <span className="absolute -top-3 left-6 rounded-full bg-[#0f366e] px-3 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">
+                    <span className="absolute -top-3 left-6 rounded-full bg-gradient-to-r from-[#f5e29c] to-[#d4af37] px-3 py-0.5 text-[10px] font-extrabold tracking-wide text-[#04244d] uppercase shadow-xs sm:text-[11px]">
                       Most Requested
                     </span>
                   )}
 
                   <div className="flex flex-1 flex-col">
-                    <span className="text-[11px] font-bold tracking-wider text-[#008ca0] uppercase">
+                    <span className="text-[10px] font-extrabold tracking-wider text-[#0a68c7] uppercase sm:text-[11px]">
                       {pkg.category}
                     </span>
-                    <h2 className="font-display mt-2 text-xl font-bold text-[#0f366e]">
+                    <h2 className="font-display mt-2 text-lg font-extrabold text-[#04244d] sm:text-xl">
                       {pkg.name}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4f667d]">
+                    <p className="mt-2 text-xs leading-relaxed text-[#385b80] sm:text-sm">
                       {pkg.description}
                     </p>
 
-                    <div className="my-5 border-t border-[#eef4f8]" />
+                    <div className="my-4 border-t border-[#e7d8a6]/75 sm:my-5" />
 
-                    <ul className="mb-7 flex-grow space-y-2.5">
+                    <ul className="mb-6 flex-grow space-y-2.5 sm:mb-7">
                       {pkg.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2.5 text-sm text-[#4f667d]">
+                        <li
+                          key={f}
+                          className="flex items-start gap-2.5 text-xs text-[#385b80] sm:text-sm"
+                        >
                           <Check
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#008ca0]"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#b88f1d]"
                             aria-hidden="true"
                           />
                           <span className="leading-relaxed">{f}</span>
@@ -202,9 +220,9 @@ export default function HealthPackagesPage() {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-auto flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0f366e] px-5 text-sm font-semibold text-white transition hover:bg-[#17488e] active:scale-[0.99]"
+                    className="bg-brand-gradient mt-auto flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[#f3d98b]/45 px-5 text-sm font-bold text-white transition hover:brightness-110 active:scale-[0.99]"
                   >
-                    <MessageCircle className="h-4 w-4 text-[#2cc4d3]" aria-hidden="true" />
+                    <MessageCircle className="h-4 w-4 text-[#f5e29c]" aria-hidden="true" />
                     <span>Inquire &amp; Book</span>
                   </a>
                 </motion.article>
@@ -213,14 +231,14 @@ export default function HealthPackagesPage() {
           </div>
 
           {/* Insurance Eligibility Checker */}
-          <div className="mx-auto max-w-2xl rounded-3xl border border-[#dde9ef] bg-[#f7fafc] p-6 text-center sm:p-10">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eef9fb] text-[#008ca0]">
+          <div className="royal-gold-frame mx-auto max-w-2xl rounded-3xl p-6 text-center sm:p-10">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#e7d8a6]/80 bg-white text-[#b88f1d] shadow-xs">
               <ShieldCheck className="h-7 w-7" aria-hidden="true" />
             </div>
-            <h2 className="font-display text-2xl font-bold text-[#0f366e] sm:text-3xl">
+            <h2 className="font-display text-2xl font-extrabold text-[#04244d] sm:text-3xl">
               Insurance Eligibility Check
             </h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#4f667d] sm:text-base">
+            <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#385b80] sm:text-base">
               Select your insurance provider to confirm direct coverage support before scheduling
               your visit.
             </p>
@@ -238,7 +256,7 @@ export default function HealthPackagesPage() {
                   setSelectedInsurance(e.target.value);
                   setCheckedInsurance(null);
                 }}
-                className="min-h-[48px] flex-1 rounded-xl border border-[#dde9ef] bg-white px-4 text-sm font-medium text-[#0f366e] focus:border-[#2cc4d3] focus:ring-2 focus:ring-[#2cc4d3]/20 focus:outline-none"
+                className="min-h-[48px] flex-1 rounded-xl border border-[#e7d8a6] bg-white px-4 text-base font-semibold text-[#04244d] focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/25 focus:outline-none sm:text-sm"
               >
                 <option value="">Select your insurance</option>
                 {siteConfig.insurance.map((ins) => (
@@ -249,14 +267,14 @@ export default function HealthPackagesPage() {
               </select>
               <button
                 type="submit"
-                className="min-h-[48px] shrink-0 rounded-xl bg-[#0f366e] px-6 text-sm font-semibold text-white transition hover:bg-[#17488e] active:scale-[0.99]"
+                className="min-h-[48px] shrink-0 rounded-xl bg-gradient-to-r from-[#f5e29c] to-[#d4af37] px-6 text-sm font-extrabold text-[#04244d] shadow-sm transition hover:brightness-105 active:scale-[0.99]"
               >
                 Check
               </button>
             </form>
 
             {checkedInsurance && (
-              <div className="mx-auto mt-4 flex max-w-md items-center justify-center gap-2 rounded-xl border border-[#0e8a5f]/25 bg-[#e9f8f0] px-4 py-3 text-xs font-medium text-[#0e8a5f] sm:text-sm">
+              <div className="mx-auto mt-4 flex max-w-md items-center justify-center gap-2 rounded-xl border border-[#0e8a5f]/25 bg-[#e9f8f0] px-4 py-3 text-xs font-semibold text-[#0e8a5f] sm:text-sm">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   {checkedInsurance} is accepted at {siteConfig.name}. Message reception to confirm
@@ -267,45 +285,71 @@ export default function HealthPackagesPage() {
           </div>
         </main>
 
-        {/* Bottom CTA Band */}
-        <section className="border-t border-[#dde9ef] bg-[#0f366e] py-14 text-white">
-          <div className="container-wide flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        {/* Royal Gold-Finished Bottom CTA Band */}
+        <section className="relative overflow-hidden border-t border-[#d4af37]/50 bg-gradient-to-br from-[#031b3d] via-[#074799] to-[#00a8e8] py-12 text-white sm:py-16">
+          <div
+            className="gold-ribbon-top pointer-events-none absolute top-0 right-0 left-0 h-1"
+            aria-hidden="true"
+          />
+          <div className="container-wide relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-xl">
-              <h2 className="font-display text-2xl font-bold sm:text-3xl">
+              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">
                 Need help choosing a screening panel?
               </h2>
-              <p className="mt-2 text-sm text-slate-200">
+              <p className="mt-2 text-xs leading-relaxed text-sky-100 sm:text-sm">
                 Our medical reception team can guide you on preparation, fasting, and appointment
                 times.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
               <Link
                 href="/book"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-[#0f366e] transition hover:bg-[#eef9fb]"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f5e29c] to-[#d4af37] px-6 text-sm font-extrabold text-[#04244d] shadow-md transition hover:brightness-105"
               >
                 <span>Book Appointment</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
                 href={generalWhatsApp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#2cc4d3] px-5 text-sm font-semibold text-[#07162b] transition hover:bg-[#5cdce8]"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#f5e29c]/45 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/20"
               >
-                <MessageCircle className="h-4 w-4" />
+                <MessageCircle className="h-4 w-4 text-[#f5e29c]" aria-hidden="true" />
                 <span>WhatsApp</span>
               </a>
               <a
                 href={phoneHref}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-semibold text-white hover:bg-white/10"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-semibold text-white hover:bg-white/10"
               >
-                <Phone className="h-4 w-4 text-[#2cc4d3]" />
+                <Phone className="h-4 w-4 text-[#7ceeff]" aria-hidden="true" />
                 <span className="tabular-nums">{siteConfig.phoneDisplay}</span>
               </a>
             </div>
           </div>
         </section>
+
+        {/* Mobile sticky bar */}
+        <div className="pb-safe fixed right-0 bottom-0 left-0 z-40 border-t border-[#e7d8a6]/80 bg-white/95 px-4 pt-2.5 backdrop-blur-md md:hidden">
+          <div className="grid grid-cols-2 gap-2.5">
+            <a
+              href={phoneHref}
+              className="royal-gold-pill flex min-h-[44px] items-center justify-center gap-2 rounded-xl text-xs font-bold text-[#04244d]"
+            >
+              <Phone className="h-4 w-4 text-[#b88f1d]" aria-hidden="true" />
+              <span>Call</span>
+            </a>
+            <a
+              href={generalWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-brand-gradient flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#f3d98b]/45 text-xs font-bold text-white"
+            >
+              <MessageCircle className="h-4 w-4 text-[#f5e29c]" aria-hidden="true" />
+              <span>Book Appointment</span>
+            </a>
+          </div>
+        </div>
 
         <script
           type="application/ld+json"

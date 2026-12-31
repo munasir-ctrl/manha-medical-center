@@ -49,7 +49,7 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   const { lang, isRTL, toggleLanguage, t } = useLanguage();
 
   useEffect(() => {
@@ -187,10 +187,7 @@ export function Header() {
                 alt={`${siteConfig.name} Logo`}
                 fill
                 sizes="(max-width: 640px) 144px, (max-width: 1024px) 176px, 208px"
-                className={cn(
-                  'object-contain',
-                  isRTL ? 'object-right' : 'object-left'
-                )}
+                className={cn('object-contain', isRTL ? 'object-right' : 'object-left')}
                 priority
               />
             </div>
@@ -199,11 +196,13 @@ export function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
             {navLinks.map((link) => {
+              const safeHref = link.href || '/';
               const isOpen = Boolean(link.mega && megaOpen === link.title);
               const isActive =
-                pathname === link.href ||
-                (link.href !== '/' && pathname.startsWith(link.href + '/'));
+                pathname === safeHref ||
+                (safeHref !== '/' && pathname.startsWith(safeHref + '/'));
               const localizedTitle = localizeNavTitle(link.title);
+              const validItems = (link.items ?? []).filter((item) => Boolean(item?.href));
 
               return (
                 <div
@@ -213,7 +212,7 @@ export function Header() {
                   onMouseLeave={() => setMegaOpen(null)}
                 >
                   <Link
-                    href={link.href}
+                    href={safeHref}
                     className={cn(
                       'relative flex items-center gap-1 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors',
                       isActive
@@ -239,7 +238,7 @@ export function Header() {
                     )}
                   </Link>
 
-                  {isOpen && link.items && link.items.length > 0 && (
+                  {isOpen && validItems.length > 0 && (
                     <div className="absolute top-full left-1/2 z-50 w-[640px] -translate-x-1/2 pt-3">
                       <div className="rounded-2xl border border-[#dde9ef] bg-white p-4 shadow-2xl ring-1 ring-[#0f366e]/5">
                         <div className="mb-2.5 flex items-center justify-between border-b border-[#eef4f8] px-3 pb-2">
@@ -247,14 +246,14 @@ export function Header() {
                             {localizedTitle}
                           </span>
                           <Link
-                            href={link.href}
+                            href={safeHref}
                             className="text-xs font-semibold text-[#0f366e] hover:text-[#008ca0]"
                           >
                             {t('viewAll')}
                           </Link>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
-                          {link.items.map((item) => {
+                          {validItems.map((item) => {
                             const label = link.title.toLowerCase().includes('doctor')
                               ? `Dr. ${formatDoctorName(item.title)}`
                               : item.title;
@@ -396,10 +395,7 @@ export function Header() {
                       alt={`${siteConfig.name} Logo`}
                       fill
                       sizes="144px"
-                      className={cn(
-                        'object-contain',
-                        isRTL ? 'object-right' : 'object-left'
-                      )}
+                      className={cn('object-contain', isRTL ? 'object-right' : 'object-left')}
                     />
                   </div>
                 </Link>
@@ -444,16 +440,18 @@ export function Header() {
               {/* Navigation Links */}
               <nav className="mt-4 flex flex-col gap-1" aria-label="Mobile menu links">
                 {navLinks.map((link) => {
-                  const hasItems = Boolean(link.items && link.items.length > 0);
+                  const safeHref = link.href || '/';
+                  const validItems = (link.items ?? []).filter((item) => Boolean(item?.href));
+                  const hasItems = validItems.length > 0;
                   const expanded = megaOpen === link.title;
-                  const active = pathname === link.href;
+                  const active = pathname === safeHref;
                   const localizedTitle = localizeNavTitle(link.title);
 
                   if (!hasItems) {
                     return (
                       <Link
                         key={link.title}
-                        href={link.href}
+                        href={safeHref}
                         onClick={() => setMobileOpen(false)}
                         className={cn(
                           'flex min-h-[46px] items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors',
@@ -486,14 +484,14 @@ export function Header() {
                         />
                       </button>
 
-                      {expanded && link.items && (
+                      {expanded && (
                         <div
                           className={cn(
                             'mt-1 mb-2 flex flex-col gap-0.5 border-[#2cc4d3]/50',
                             isRTL ? 'mr-3 border-r-2 pr-3' : 'ml-3 border-l-2 pl-3'
                           )}
                         >
-                          {link.items.map((item) => {
+                          {validItems.map((item) => {
                             const label = link.title.toLowerCase().includes('doctor')
                               ? `Dr. ${formatDoctorName(item.title)}`
                               : item.title;

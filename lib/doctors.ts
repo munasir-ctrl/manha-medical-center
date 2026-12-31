@@ -205,7 +205,7 @@ export const doctors: Doctor[] = [
     ],
     languages: ['English', 'Hindi', 'Malayalam'],
     awards: [],
-    image: '/dr.dhanya.png',
+    image: '/dr.dhanya.jpeg',
     availability: 'Available on appointment - Everyday',
     conditions: [
       'Pediatric Dental Checkups & Oral Examinations',
